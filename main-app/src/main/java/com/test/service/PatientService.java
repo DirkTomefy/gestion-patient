@@ -1,12 +1,18 @@
 package com.test.service;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
+import com.test.config.Proprietes;
 import com.test.model.Patient;
 import com.test.model.Role;
 import com.test.repository.PatientRepository;
@@ -106,6 +112,48 @@ public class PatientService {
 
     public void delete(Long id) {
         repository.deleteById(id);
+        supprimerQrCodeApresCommit(id);
+    }
+
+    /** Supprime le QR code du patient une fois la suppression en base validée. */
+    private void supprimerQrCodeApresCommit(Long id) {
+        if (id == null) return;
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    supprimerQrCode(id);
+                }
+            });
+        } else {
+            supprimerQrCode(id);
+        }
+    }
+
+    private void supprimerQrCode(Long id) {
+        String dossier = Proprietes.get("qrcode.directory");
+        String modele = Proprietes.get("qrcode.path");
+        if (dossier == null || modele == null) return;
+
+        Path racine = Path.of(dossier).toAbsolutePath().normalize();
+        Path fichier = racine.resolve(modele
+                .replace("{id}", String.valueOf(id))
+                .replace("{ext}", Proprietes.get("qrcode.extension") == null ? "png" : Proprietes.get("qrcode.extension")))
+                .normalize();
+        if (!fichier.startsWith(racine)) return;
+        try {
+            Files.deleteIfExists(fichier);
+            // retire les dossiers devenus vides (patient/{id}/qrcode puis patient/{id})
+            for (Path d = fichier.getParent(); d != null && !d.equals(racine) && d.startsWith(racine); d = d.getParent()) {
+                try {
+                    Files.delete(d);
+                } catch (java.nio.file.DirectoryNotEmptyException e) {
+                    break;
+                }
+            }
+        } catch (IOException e) {
+            System.err.println("Suppression du QR code du patient " + id + " impossible : " + e.getMessage());
+        }
     }
 
     private static boolean isBlank(String s) {
