@@ -1,0 +1,35 @@
+@use "../abstracts" as *;
+
+.dfw-fiche { max-width: 780px; }
+
+.dfw-fiche-titre { padding: 1.25rem 1.5rem; }
+
+.dfw-fiche-liste {
+    display: grid;
+    grid-template-columns: minmax(150px, 220px) 1fr;
+
+    dt,
+    dd {
+        margin: 0;
+        padding: .7rem 0;
+        border-bottom: 1px solid var(--bs-border-color);
+    }
+
+    > :nth-last-child(-n + 2) { border-bottom: 0; }
+
+    dt {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        font-weight: 400;
+        color: var(--bs-secondary-color);
+
+        .icone { opacity: .75; }
+    }
+
+    @include sous(576px) {
+        grid-template-columns: 1fr;
+
+        dt { padding-bottom: 0; border-bottom: 0; }
+    }
+}

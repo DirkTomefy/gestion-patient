@@ -1,0 +1,65 @@
+@use "sass:list";
+@use "sass:meta";
+@use "../abstracts" as *;
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+
+    .icone { font-size: 1rem; }
+}
+
+.btn-dfw {
+    --btn-couleur: var(--bs-primary);
+    --btn-texte: #FFFFFF;
+
+    --bs-btn-color: var(--btn-texte);
+    --bs-btn-bg: var(--btn-couleur);
+    --bs-btn-border-color: var(--btn-couleur);
+    --bs-btn-hover-color: var(--btn-texte);
+    --bs-btn-hover-bg: color-mix(in srgb, var(--btn-couleur) 86%, #000);
+    --bs-btn-hover-border-color: var(--bs-btn-hover-bg);
+    --bs-btn-active-color: var(--btn-texte);
+    --bs-btn-active-bg: color-mix(in srgb, var(--btn-couleur) 78%, #000);
+    --bs-btn-active-border-color: var(--bs-btn-active-bg);
+    --bs-btn-focus-shadow-rgb: 107, 79, 160;
+}
+
+@each $nom, $valeur in $boutons {
+    $fond: $valeur;
+    $texte: #FFFFFF;
+    @if meta.type-of($valeur) == list {
+        $fond: list.nth($valeur, 1);
+        $texte: list.nth($valeur, 2);
+    }
+    .btn-dfw--#{$nom} {
+        --btn-couleur: #{$fond};
+        --btn-texte: #{$texte};
+    }
+}
+
+[data-bs-theme="dark"] .btn-dfw--danger { --btn-couleur: #E5736B; }
+
+.btn-dfw--contour {
+    --bs-btn-color: var(--btn-couleur);
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: color-mix(in srgb, var(--btn-couleur) 28%, transparent);
+    --bs-btn-hover-color: var(--btn-couleur);
+    --bs-btn-hover-bg: color-mix(in srgb, var(--btn-couleur) 9%, transparent);
+    --bs-btn-hover-border-color: var(--btn-couleur);
+    --bs-btn-active-color: var(--btn-couleur);
+    --bs-btn-active-bg: color-mix(in srgb, var(--btn-couleur) 15%, transparent);
+}
+
+.btn-icone {
+    width: 2.375rem;
+    height: 2.375rem;
+    padding: 0;
+
+    &.btn-sm {
+        width: 2rem;
+        height: 2rem;
+    }
+}

@@ -1,0 +1,5 @@
+<%!
+    private static String esc(Object o) {
+        return com.test.view.View.esc(o);
+    }
+%>

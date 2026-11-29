@@ -1,0 +1,26 @@
+    </main>
+</div>
+
+<div class="modal fade" id="dfw-confirmation" tabindex="-1" aria-labelledby="dfw-confirmation-titre" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" method="post" data-dfw-form>
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="dfw-confirmation-titre">Confirmer</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0" data-dfw-message></p>
+                <input type="hidden" data-dfw-champ>
+            </div>
+            <div class="modal-footer">
+                <button type="button" <%= com.test.view.Ui.bouton("annuler") %> data-bs-dismiss="modal"><%= com.test.view.Ui.contenu("annuler", "Annuler") %></button>
+                <button type="submit" <%= com.test.view.Ui.bouton("supprimer") %> data-dfw-valider></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="<%= ctx %>/assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="<%= ctx %>/assets/app.js"></script>
+</body>
+</html>

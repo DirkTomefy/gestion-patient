@@ -1,0 +1,28 @@
+@use "../abstracts" as *;
+
+.form-label {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+
+    .icone {
+        font-size: .9rem;
+        color: var(--bs-secondary-color);
+    }
+}
+
+.dfw-requis { color: var(--bs-danger); }
+
+.dfw-saisie { max-width: 940px; }
+
+.dfw-groupe {
+    + .dfw-groupe {
+        margin-top: 1.75rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--bs-border-color);
+    }
+
+    legend { margin-bottom: 1rem; }
+}
+
+.dfw-recherche { margin-bottom: 1.5rem; }

@@ -1,0 +1,66 @@
+$primary:   #6B4FA0;
+$secondary: #625D6B;
+$success:   #2E8B57;
+$info:      #2F6FDB;
+$warning:   #D9731A;
+$danger:    #B3261E;
+$light:     #F6F5F8;
+$dark:      #1E1B24;
+
+$body-bg:              #F6F5F8;
+$body-color:           #1E1B24;
+$body-secondary-color: #625D6B;
+$border-color:         #E1DEE7;
+
+$body-bg-dark:              #16131B;
+$body-color-dark:           #E9E5F0;
+$body-secondary-color-dark: #A39CAD;
+$body-tertiary-bg-dark:     #1C1822;
+$border-color-dark:         #322B3B;
+$primary-text-emphasis-dark: #C2B0E6;
+$link-color-dark:           #B9A5E0;
+$link-hover-color-dark:     #D3C6EE;
+
+$font-family-sans-serif: "Public Sans", "Segoe UI", system-ui, sans-serif;
+$headings-font-family:   null;
+$headings-font-weight:   700;
+$font-weight-bold:       650;
+$font-size-base:         1rem;
+
+$link-decoration:        none;
+$link-hover-decoration:  none;
+
+$border-radius:    .5rem;
+$border-radius-sm: .375rem;
+$border-radius-lg: .75rem;
+
+$enable-shadows: false;
+$enable-negative-margins: true;
+
+$card-bg:            var(--dfw-surface);
+$card-border-color:  var(--bs-border-color);
+$card-cap-bg:        transparent;
+$card-cap-padding-y: 1rem;
+$card-spacer-x:      1.5rem;
+$card-spacer-y:      1.5rem;
+
+$input-bg:                 var(--dfw-surface);
+$input-padding-y:          .55rem;
+$input-focus-border-color: #6B4FA0;
+$input-focus-box-shadow:   0 0 0 .2rem rgba(107, 79, 160, .18);
+$form-label-font-weight:   600;
+$form-label-margin-bottom: .4rem;
+
+$table-bg:            var(--dfw-surface);
+$table-cell-padding-y: .85rem;
+$table-cell-padding-x: 1.1rem;
+
+$dropdown-bg:      var(--dfw-surface);
+$modal-content-bg: var(--dfw-surface);
+$modal-content-border-color: var(--bs-border-color);
+$modal-backdrop-opacity: .4;
+
+$btn-font-weight:  600;
+$btn-padding-x:    1rem;
+$btn-padding-y:    .5rem;
+$btn-focus-box-shadow: 0 0 0 .2rem rgba(107, 79, 160, .25);

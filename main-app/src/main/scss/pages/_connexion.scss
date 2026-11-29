@@ -1,0 +1,56 @@
+@use "../abstracts" as *;
+
+.connexion {
+    display: grid;
+    min-height: 100vh;
+
+    @include des(992px) { grid-template-columns: minmax(320px, 5fr) 7fr; }
+}
+
+.connexion-marque {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 2rem 1.25rem;
+    color: c("nuit-texte");
+    background: c("nuit");
+
+    @include des(992px) { padding: 3rem; }
+
+    .marque {
+        font-size: 1.5rem;
+
+        @include des(992px) {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1.5rem;
+            font-size: clamp(2.5rem, 5vw, 4.25rem);
+
+            .logo { width: 96px; height: 96px; }
+        }
+    }
+}
+
+.connexion-texte {
+    max-width: 34ch;
+    margin: 0;
+}
+
+.connexion-panneau {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 3rem 1.25rem;
+}
+
+.connexion-theme {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+}
+
+.connexion-form {
+    width: 100%;
+    max-width: 380px;
+}

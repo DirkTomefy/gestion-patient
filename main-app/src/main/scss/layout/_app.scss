@@ -1,0 +1,35 @@
+@use "../abstracts" as *;
+
+.app {
+    @include des(992px) {
+        display: grid;
+        grid-template-columns: $largeur-sidebar minmax(0, 1fr);
+        min-height: 100vh;
+    }
+}
+
+.app-colonne {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 100vh;
+}
+
+.contenu {
+    width: 100%;
+    max-width: $largeur-contenu;
+    padding: 2rem 1rem 4rem;
+
+    @include des(768px) { padding: 2.25rem 2.5rem 4rem; }
+}
+
+.page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+
+    h1 { margin: 0; }
+}

@@ -1,0 +1,43 @@
+$theme-clair: (
+    "nuit":          #2B2235,
+    "nuit-clair":    #3B3047,
+    "nuit-texte":    #E4DEEC,
+    "nuit-doux":     #A99FB6,
+    "feuille":       #BFD8C9,
+    "surface":       #FFFFFF,
+    "surface-2":     #FAF9FC,
+    "accent":        #6B4FA0,
+    "accent-doux":   #EEE9F7,
+    "barre":         rgba(246, 245, 248, .85),
+);
+
+$theme-sombre: (
+    "nuit":          #110E15,
+    "nuit-clair":    #1E1924,
+    "nuit-texte":    #DCD5E5,
+    "nuit-doux":     #8E859B,
+    "feuille":       #A9C9B6,
+    "surface":       #1E1A24,
+    "surface-2":     #231E2A,
+    "accent":        #A58BD6,
+    "accent-doux":   #2E2540,
+    "barre":         rgba(22, 19, 27, .85),
+);
+
+$boutons: (
+    "primaire": (var(--bs-primary), #FFFFFF),
+    "neutre":   (var(--bs-body-color), var(--bs-body-bg)),
+    "danger":   (var(--bs-danger), #FFFFFF),
+    "bleu":     #2F6FDB,
+    "rose":     #D63F8C,
+    "vert":     #2E8B57,
+    "orange":   #D9731A,
+    "ambre":    (#F2B632, #1E1B24),
+    "gris":     #6E6878,
+);
+
+$police-titre: "Public Sans", "Segoe UI", system-ui, sans-serif;
+
+$largeur-sidebar: 264px;
+$largeur-contenu: 1240px;
+$hauteur-navbar: 60px;

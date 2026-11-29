@@ -1,0 +1,24 @@
+@use "../abstracts" as *;
+
+.card { overflow: hidden; }
+
+.card-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    background: c("surface-2");
+}
+
+.dfw-vide .card-body {
+    padding: 3rem 1.5rem;
+    text-align: center;
+    color: var(--bs-secondary-color);
+
+    .icone {
+        display: block;
+        margin-bottom: .75rem;
+        font-size: 2rem;
+        opacity: .5;
+    }
+}

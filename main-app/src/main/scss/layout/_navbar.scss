@@ -1,0 +1,62 @@
+@use "../abstracts" as *;
+
+.app-navbar {
+    min-height: $hauteur-navbar;
+    padding: .5rem 0;
+    background: c("barre");
+    border-bottom: 1px solid var(--bs-border-color);
+    backdrop-filter: saturate(1.4) blur(8px);
+
+    > .container-fluid { padding: 0 1rem; }
+
+    @include des(768px) {
+        > .container-fluid { padding: 0 2.5rem; }
+    }
+}
+
+.app-navbar-titre {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-family: $police-titre;
+    font-weight: 700;
+    color: var(--bs-body-color);
+
+    .logo {
+        --logo-nervure: var(--dfw-surface);
+        width: 28px;
+        height: 28px;
+        color: var(--bs-primary);
+    }
+}
+
+.btn-barre {
+    --bs-btn-color: var(--bs-body-color);
+    --bs-btn-hover-color: var(--bs-body-color);
+    --bs-btn-hover-bg: var(--bs-secondary-bg);
+    --bs-btn-active-bg: var(--bs-secondary-bg);
+    --bs-btn-active-color: var(--bs-body-color);
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-font-weight: 400;
+}
+
+.btn-utilisateur {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    padding-left: .35rem;
+}
+
+.avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    font-family: $police-titre;
+    font-size: .85rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--bs-primary);
+    border-radius: 50%;
+}
