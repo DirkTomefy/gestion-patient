@@ -1,0 +1,18 @@
+@use "tokens" as *;
+
+@function c($nom) {
+    @return var(--dfw-#{$nom});
+}
+
+@mixin sous($largeur) {
+    @media (max-width: $largeur - .02px) { @content; }
+}
+
+@mixin des($largeur) {
+    @media (min-width: $largeur) { @content; }
+}
+
+@mixin icone($taille: 1rem) {
+    font-size: $taille;
+    line-height: 1;
+}

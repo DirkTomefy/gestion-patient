@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+    version="6.0">
+
+    <context-param>
+        <param-name>VIEW_PREFIX</param-name>
+        <param-value>/WEB-INF/pages/</param-value>
+    </context-param>
+    <context-param>
+        <param-name>VIEW_SUFFIX</param-name>
+        <param-value>.jsp</param-value>
+    </context-param>
+
+    <context-param>
+        <param-name>SPRING_CONFIGURATION</param-name>
+        <param-value>com.test.config.DatabaseConfig</param-value>
+    </context-param>
+
+    <context-param>
+        <param-name>CONTROLLER_PACKAGE</param-name>
+        <param-value>com.test.controller</param-value>
+    </context-param>
+
+    <servlet>
+        <servlet-name>FrontServletController</servlet-name>
+        <servlet-class>com.dirkfw.servlet.FrontServletController</servlet-class>
+
+        <multipart-config>
+            <max-file-size>5242880</max-file-size>
+            <max-request-size>10485760</max-request-size>
+            <file-size-threshold>0</file-size-threshold>
+        </multipart-config>
+    </servlet>
+
+    <servlet-mapping>
+        <servlet-name>default</servlet-name>
+        <url-pattern>/assets/*</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>FrontServletController</servlet-name>
+        <url-pattern>/</url-pattern>
+    </servlet-mapping>
+
+</web-app>

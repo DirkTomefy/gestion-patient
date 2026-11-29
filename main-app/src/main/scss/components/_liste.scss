@@ -1,0 +1,73 @@
+@use "../abstracts" as *;
+
+.dfw-liste {
+    .table { --bs-table-hover-bg: var(--dfw-surface-2); }
+
+    thead th {
+        font-size: .8125rem;
+        font-weight: 400;
+        white-space: nowrap;
+        color: var(--bs-secondary-color);
+        background: c("surface-2");
+
+        .icone {
+            margin-right: .4rem;
+            font-size: .85rem;
+            opacity: .75;
+        }
+    }
+
+    td:first-child a {
+        font-weight: 700;
+        color: var(--bs-body-color);
+
+        &:hover { color: var(--bs-primary); }
+    }
+
+    .dfw-col-actions { width: 1%; white-space: nowrap; }
+
+    @include sous(720px) {
+        thead { display: none; }
+
+        tr {
+            display: block;
+            border-bottom: 1px solid var(--bs-border-color);
+        }
+
+        td {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: .5rem 1rem;
+            border: 0;
+
+            &::before {
+                content: attr(data-label);
+                color: var(--bs-secondary-color);
+            }
+
+            &.dfw-col-actions { width: auto; }
+            &.dfw-col-actions::before { content: none; }
+        }
+    }
+}
+
+.dfw-total {
+    font-size: .875rem;
+    color: var(--bs-secondary-color);
+}
+
+.dfw-nul { color: var(--bs-tertiary-color); }
+
+.dfw-mono {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .02em;
+}
+
+.dfw-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: .375rem;
+
+    form { margin: 0; }
+}

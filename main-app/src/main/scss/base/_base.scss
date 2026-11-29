@@ -1,0 +1,23 @@
+@use "../abstracts" as *;
+
+body {
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, .h1 {
+    font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2rem);
+    letter-spacing: -.02em;
+}
+
+abbr[title] { text-decoration: none; }
+
+.icone { @include icone(1em); }
+
+[data-bs-theme="light"] .theme-clair,
+[data-bs-theme="dark"] .theme-sombre { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after { transition: none !important; }
+}

@@ -1,0 +1,24 @@
+@use "../abstracts" as *;
+
+.marque {
+    display: inline-flex;
+    align-items: center;
+    gap: .65rem;
+    margin: 0;
+    font-family: $police-titre;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -.02em;
+    color: #fff;
+
+    &:hover { color: #fff; }
+
+    .logo {
+        --logo-nervure: var(--dfw-nuit);
+        width: 36px;
+        height: 36px;
+        flex: none;
+        color: c("feuille");
+    }
+}

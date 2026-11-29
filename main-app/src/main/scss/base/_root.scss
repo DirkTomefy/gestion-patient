@@ -1,0 +1,15 @@
+@use "../abstracts" as *;
+
+:root,
+[data-bs-theme="light"] {
+    @each $nom, $valeur in $theme-clair {
+        --dfw-#{$nom}: #{$valeur};
+    }
+}
+
+[data-bs-theme="dark"] {
+    @each $nom, $valeur in $theme-sombre {
+        --dfw-#{$nom}: #{$valeur};
+    }
+
+}
