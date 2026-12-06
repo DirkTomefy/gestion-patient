@@ -109,10 +109,10 @@ public class PatientController {
     @JsonResponse
     @UrlMapping("/api")
     public List<Patient> getAll(ApplicationContext ctx, HttpServletRequest request) {
-        // if (!Proprietes.cleApiValide(request.getHeader("X-Api-Key"))) {
-        //     throw new DfwException(HttpServletResponse.SC_UNAUTHORIZED,
-        //             "En-tête X-Api-Key absent ou invalide.");
-        // }
+        if (!Proprietes.cleApiValide(request.getHeader("X-Api-Key"))) {
+            throw new DfwException(HttpServletResponse.SC_UNAUTHORIZED,
+                    "En-tête X-Api-Key absent ou invalide.");
+        }
         return service(ctx).findAll();
     }
 
