@@ -28,14 +28,17 @@ public class PatientService {
     private final PatientRepository repository;
     private final UtilisateurRepository utilisateurRepository;
     private final RoleRepository roleRepository;
+    private final PatientEventPublisher evenements;
 
     @Autowired
     public PatientService(PatientRepository repository,
                           UtilisateurRepository utilisateurRepository,
-                          RoleRepository roleRepository) {
+                          RoleRepository roleRepository,
+                          PatientEventPublisher evenements) {
         this.repository = repository;
         this.utilisateurRepository = utilisateurRepository;
         this.roleRepository = roleRepository;
+        this.evenements = evenements;
     }
 
     @Transactional(readOnly = true)
@@ -91,6 +94,7 @@ public class PatientService {
     }
 
     public Patient save(Patient p, String motDePasse) {
+        String action = p.getId() == null ? PatientEvent.CREATION : PatientEvent.MODIFICATION;
         if (isBlank(p.getCin())) p.setCin(null);
         p.setLogin(isBlank(p.getLogin()) ? null : p.getLogin().trim());
 
@@ -107,26 +111,38 @@ public class PatientService {
         }
         if (p.getLogin() == null) p.setMotDePasse(null);
 
-        return repository.save(p);
+        Patient enregistre = repository.save(p);
+        publierApresCommit(PatientEvent.de(action, enregistre));
+        return enregistre;
     }
 
     public void delete(Long id) {
+        Patient patient = findById(id);
         repository.deleteById(id);
         supprimerQrCodeApresCommit(id);
+        if (patient != null) publierApresCommit(PatientEvent.de(PatientEvent.SUPPRESSION, patient));
+    }
+
+    private void publierApresCommit(PatientEvent evenement) {
+        apresCommit(() -> evenements.publier(evenement));
     }
 
     /** Supprime le QR code du patient une fois la suppression en base validée. */
     private void supprimerQrCodeApresCommit(Long id) {
         if (id == null) return;
+        apresCommit(() -> supprimerQrCode(id));
+    }
+
+    private static void apresCommit(Runnable action) {
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
-                    supprimerQrCode(id);
+                    action.run();
                 }
             });
         } else {
-            supprimerQrCode(id);
+            action.run();
         }
     }
 
