@@ -22,6 +22,7 @@
         <logback.version>1.5.13</logback.version>
         <hikari.version>5.1.0</hikari.version>
         <jackson.version>2.17.0</jackson.version>
+        <amqp-client.version>5.38.0</amqp-client.version>
     </properties>
 
     <dependencies>
@@ -74,6 +75,12 @@
             <groupId>com.fasterxml.jackson.datatype</groupId>
             <artifactId>jackson-datatype-jsr310</artifactId>
             <version>${jackson.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.rabbitmq</groupId>
+            <artifactId>amqp-client</artifactId>
+            <version>${amqp-client.version}</version>
         </dependency>
 
         <dependency>
