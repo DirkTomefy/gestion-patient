@@ -112,7 +112,7 @@ public class PatientService {
         if (p.getLogin() == null) p.setMotDePasse(null);
 
         Patient enregistre = repository.save(p);
-        publierApresCommit(PatientEvent.de(action, enregistre));
+        publierApresCommit(new PatientEvent(action, enregistre));
         return enregistre;
     }
 
@@ -120,7 +120,7 @@ public class PatientService {
         Patient patient = findById(id);
         repository.deleteById(id);
         supprimerQrCodeApresCommit(id);
-        if (patient != null) publierApresCommit(PatientEvent.de(PatientEvent.SUPPRESSION, patient));
+        if (patient != null) publierApresCommit(new PatientEvent(PatientEvent.SUPPRESSION, patient));
     }
 
     private void publierApresCommit(PatientEvent evenement) {

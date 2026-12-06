@@ -38,7 +38,7 @@ public final class PageWeb {
         StringBuilder lignes = new StringBuilder();
         for (Evenement e : evenements) {
             lignes.append("<tr>");
-            for (Object valeur : new Object[] {e.date(), e.action(), e.patientId(), e.nom(), e.prenom()}) {
+            for (Object valeur : new Object[] {e.getDate(), e.getAction(), e.getPatientId(), e.getNom(), e.getPrenom()}) {
                 lignes.append("<td>").append(echapper(valeur)).append("</td>");
             }
             lignes.append("</tr>\n");
