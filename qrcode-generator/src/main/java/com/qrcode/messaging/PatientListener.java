@@ -7,7 +7,6 @@ import java.util.concurrent.TimeoutException;
 
 import com.qrcode.QrCodeGenerator;
 import com.qrcode.config.Env;
-import com.qrcode.storage.ImageStorage;
 import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.Connection;
 import com.rabbitmq.client.ConnectionFactory;
@@ -20,11 +19,9 @@ public class PatientListener {
     private final String fileCreation;
     private final String fileSuppression;
     private final QrCodeGenerator generator;
-    private final ImageStorage storage;
 
-    public PatientListener(Env env, QrCodeGenerator generator, ImageStorage storage) {
+    public PatientListener(Env env, QrCodeGenerator generator) {
         this.generator = generator;
-        this.storage = storage;
         this.fileCreation = env.get("RABBITMQ_QUEUE_CREATION", "patient.creation");
         this.fileSuppression = env.get("RABBITMQ_QUEUE_SUPPRESSION", "patient.suppression");
         factory.setHost(env.get("RABBITMQ_HOST", "127.0.0.1"));
@@ -68,7 +65,7 @@ public class PatientListener {
                 Path path = generator.generate(id);
                 System.out.println("[créé]     " + id + " -> " + path);
             } else {
-                System.out.println((storage.delete(id) ? "[supprimé] " : "[absent]   ") + id);
+                System.out.println((generator.delete(id) ? "[supprimé] " : "[absent]   ") + id);
             }
             canal.basicAck(tag, false);
         } catch (Exception e) {

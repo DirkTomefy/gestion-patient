@@ -18,24 +18,18 @@ public class ImageStorage {
     private final Path root;
     private final String pathTemplate;
     private final String extension;
-    private final boolean overwrite;
 
-    public ImageStorage(Path root, String pathTemplate, String extension, boolean overwrite) {
+    public ImageStorage(Path root, String pathTemplate, String extension) {
         if (!FORMATS.contains(extension)) {
             throw new IllegalArgumentException("Format d'image non supporté : " + extension + " " + FORMATS);
         }
         this.root = root;
         this.pathTemplate = pathTemplate;
         this.extension = extension;
-        this.overwrite = overwrite;
     }
 
     public Path pathFor(String id) {
         return root.resolve(Template.fill(pathTemplate, Map.of("id", id, "ext", extension)));
-    }
-
-    public boolean shouldWrite(String id) {
-        return overwrite || !Files.exists(pathFor(id));
     }
 
     public Path save(String id, BufferedImage image) throws IOException {
