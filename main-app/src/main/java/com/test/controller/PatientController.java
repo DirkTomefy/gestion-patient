@@ -80,6 +80,8 @@ public class PatientController {
         if (refuser(session, request, response)) return null;
         ModelAndView mv = Pages.view("patient-fiche", ctx, session);
         mv.setAttribute("patient", findOr404(ctx, id));
+        String qrcode = Proprietes.get("qrcode.url");
+        if (qrcode != null) mv.setAttribute("qrcodeUrl", qrcode.replace("{id}", String.valueOf(id)));
         return mv;
     }
 
