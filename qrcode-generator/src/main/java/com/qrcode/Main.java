@@ -2,6 +2,7 @@ package com.qrcode;
 
 import com.qrcode.config.AppConfig;
 import com.qrcode.config.Env;
+import com.qrcode.messaging.PatientListener;
 import com.qrcode.qr.QrEncoder;
 import com.qrcode.source.JsonApiIdSource;
 import com.qrcode.storage.ImageStorage;
@@ -10,8 +11,13 @@ public final class Main {
     public static void main(String[] args) {
         try {
             Arguments arguments = Arguments.parse(args);
-            AppConfig cfg = AppConfig.from(Env.load(arguments.envFile()));
+            Env env = Env.load(arguments.envFile());
+            AppConfig cfg = AppConfig.from(env);
             System.out.println("Configuration : " + arguments.envFile().toAbsolutePath());
+            if (arguments.listen()) {
+                new PatientListener(env, build(cfg, true), storage(cfg, true)).start();
+                return;
+            }
             System.out.println("Source        : " + cfg.apiUrl());
             System.out.println("Fichiers existants : " + (arguments.override() ? "remplacés" : "conservés"));
 
@@ -31,6 +37,10 @@ public final class Main {
                 new JsonApiIdSource(cfg.apiUrl(), cfg.apiKey(), cfg.idField(), cfg.httpTimeout()),
                 cfg.qrcodeUrl(),
                 new QrEncoder(cfg.moduleSize(), cfg.quietZone(), cfg.errorCorrection()),
-                new ImageStorage(cfg.directory(), cfg.filePath(), cfg.fileExtension(), override));
+                storage(cfg, override));
+    }
+
+    static ImageStorage storage(AppConfig cfg, boolean override) {
+        return new ImageStorage(cfg.directory(), cfg.filePath(), cfg.fileExtension(), override);
     }
 }

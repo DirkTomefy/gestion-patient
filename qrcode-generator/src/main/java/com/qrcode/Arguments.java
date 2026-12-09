@@ -2,17 +2,36 @@ package com.qrcode;
 
 import java.nio.file.Path;
 
-public record Arguments(Path envFile, boolean override) {
+public class Arguments {
 
-    public static final String USAGE = "Usage : java -jar qrcode-generator.jar [--override] [chemin/.env]";
+    public static final String USAGE = "Usage : java -jar qrcode-generator.jar [--override | --listen] [chemin/.env]";
+
+    private final Path envFile;
+    private final boolean override;
+    private final boolean listen;
+
+    public Arguments(Path envFile, boolean override, boolean listen) {
+        this.envFile = envFile;
+        this.override = override;
+        this.listen = listen;
+    }
+
+    public Path envFile() { return envFile; }
+
+    public boolean override() { return override; }
+
+    public boolean listen() { return listen; }
 
     public static Arguments parse(String[] args) {
         Path envFile = Path.of(".env");
         boolean override = false;
+        boolean listen = false;
         boolean envDonne = false;
         for (String a : args) {
             if (a.equals("--override")) {
                 override = true;
+            } else if (a.equals("--listen")) {
+                listen = true;
             } else if (a.equals("--help") || a.equals("-h")) {
                 throw new IllegalArgumentException(USAGE);
             } else if (a.startsWith("-")) {
@@ -24,6 +43,9 @@ public record Arguments(Path envFile, boolean override) {
                 envDonne = true;
             }
         }
-        return new Arguments(envFile, override);
+        if (override && listen) {
+            throw new IllegalArgumentException("--override et --listen s'excluent.\n" + USAGE);
+        }
+        return new Arguments(envFile, override, listen);
     }
 }

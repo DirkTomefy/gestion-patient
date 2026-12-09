@@ -1,13 +1,13 @@
 package com.test.service;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeoutException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.Connection;
 import com.rabbitmq.client.ConnectionFactory;
@@ -21,21 +21,30 @@ public class PatientEventPublisher {
     private static final Logger LOG = LoggerFactory.getLogger(PatientEventPublisher.class);
     private static final int DELAI_MS = 2000;
 
-    private final ObjectMapper json = new ObjectMapper();
-    private final String file = Proprietes.get("rabbitmq.queue");
+    private final String fileCreation = Proprietes.get("rabbitmq.queue.creation");
+    private final String fileSuppression = Proprietes.get("rabbitmq.queue.suppression");
     private Connection connexion;
     private Channel canal;
 
-    public synchronized void publier(PatientEvent evenement) {
+    public void creation(Long patientId) {
+        publier(fileCreation, patientId);
+    }
+
+    public void suppression(Long patientId) {
+        publier(fileSuppression, patientId);
+    }
+
+    private synchronized void publier(String file, Long patientId) {
         try {
             ouvrir();
-            canal.basicPublish("", file, MessageProperties.PERSISTENT_BASIC, json.writeValueAsBytes(evenement));
+            canal.basicPublish("", file, MessageProperties.PERSISTENT_TEXT_PLAIN,
+                    String.valueOf(patientId).getBytes(StandardCharsets.UTF_8));
             canal.waitForConfirmsOrDie(DELAI_MS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            LOG.error("Envoi RabbitMQ interrompu : {}", evenement);
+            LOG.error("Envoi RabbitMQ interrompu : {} {}", file, patientId);
         } catch (Exception e) {
-            LOG.error("Envoi RabbitMQ impossible : {}", evenement, e);
+            LOG.error("Envoi RabbitMQ impossible : {} {}", file, patientId, e);
             fermer();
         }
     }
@@ -54,7 +63,8 @@ public class PatientEventPublisher {
 
         connexion = factory.newConnection("main-app");
         canal = connexion.createChannel();
-        canal.queueDeclare(file, true, false, false, null);
+        canal.queueDeclare(fileCreation, true, false, false, null);
+        canal.queueDeclare(fileSuppression, true, false, false, null);
         canal.confirmSelect();
     }
 
