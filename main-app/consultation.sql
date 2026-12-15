@@ -1,7 +1,9 @@
 USE gestion_patient;
+SET NAMES utf8mb4;
 
 DROP TABLE IF EXISTS ligne_ordonnance;
 DROP TABLE IF EXISTS ordonnance;
+DROP TABLE IF EXISTS consultation_fille;
 DROP TABLE IF EXISTS parametre;
 DROP TABLE IF EXISTS consultation;
 DROP TABLE IF EXISTS medicament;
@@ -40,18 +42,34 @@ CREATE TABLE consultation (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE parametre (
-    id                  BIGINT       NOT NULL AUTO_INCREMENT,
-    consultation_id     BIGINT       NOT NULL,
-    pouls               INT          NOT NULL,
-    temperature         DECIMAL(4,1) NOT NULL,
-    tension_systolique  DECIMAL(3,1) NOT NULL,
-    tension_diastolique DECIMAL(3,1) NOT NULL,
-    poids               DECIMAL(5,1) NOT NULL,
+    id          BIGINT       NOT NULL AUTO_INCREMENT,
+    code        VARCHAR(50)  NOT NULL,
+    libelle     VARCHAR(100) NOT NULL,
+    unite       VARCHAR(30)  NOT NULL,
+    icone       VARCHAR(50)  NULL,
+    valeur_min  DECIMAL(7,2) NOT NULL,
+    valeur_max  DECIMAL(7,2) NOT NULL,
+    decimales   INT          NOT NULL DEFAULT 0,
+    obligatoire BOOLEAN      NOT NULL DEFAULT TRUE,
+    ordre       INT          NOT NULL,
     PRIMARY KEY (id),
-    UNIQUE KEY uk_parametre_consultation (consultation_id),
-    CONSTRAINT fk_parametre_consultation
+    UNIQUE KEY uk_parametre_code (code),
+    CONSTRAINT ck_parametre_bornes CHECK (valeur_min < valeur_max),
+    CONSTRAINT ck_parametre_decimales CHECK (decimales BETWEEN 0 AND 2)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE consultation_fille (
+    id                BIGINT       NOT NULL AUTO_INCREMENT,
+    consultation_id   BIGINT       NOT NULL,
+    parametre_id      BIGINT       NOT NULL,
+    valeur            DECIMAL(7,2) NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_consultation_fille (consultation_id, parametre_id),
+    KEY fk_consultation_fille_parametre (parametre_id),
+    CONSTRAINT fk_consultation_fille_consultation
         FOREIGN KEY (consultation_id) REFERENCES consultation (id) ON DELETE CASCADE,
-    CONSTRAINT ck_parametre_tension CHECK (tension_diastolique < tension_systolique)
+    CONSTRAINT fk_consultation_fille_parametre
+        FOREIGN KEY (parametre_id) REFERENCES parametre (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE ordonnance (
@@ -84,6 +102,13 @@ INSERT INTO etablissement (nom, adresse) VALUES
     ('CSB II Analakely', 'Analakely, Antananarivo'),
     ('Centre hospitalier de Toamasina', 'Toamasina');
 
+INSERT INTO parametre (code, libelle, unite, icone, valeur_min, valeur_max, decimales, obligatoire, ordre) VALUES
+    ('POULS',               'Pouls',               'battements/min', 'heart-pulse',      20,  250, 0, TRUE, 1),
+    ('TEMPERATURE',         'Température',         '°C',             'thermometer-half', 30,   45, 1, TRUE, 2),
+    ('TENSION_SYSTOLIQUE',  'Tension systolique',  'cmHg',           'activity',          5,   30, 1, TRUE, 3),
+    ('TENSION_DIASTOLIQUE', 'Tension diastolique', 'cmHg',           'activity',          2,   20, 1, TRUE, 4),
+    ('POIDS',               'Poids',               'kg',             'speedometer2',    0.5,  500, 1, TRUE, 5);
+
 INSERT INTO medicament (libelle) VALUES
     ('Paracétamol 500 mg'),
     ('Ibuprofène 400 mg'),
@@ -94,14 +119,17 @@ INSERT INTO medicament (libelle) VALUES
     ('Artéméther-luméfantrine 20/120 mg'),
     ('Sels de réhydratation orale');
 
-DELETE FROM menu_dynamique WHERE id IN (10, 11, 12);
+DELETE FROM menu_dynamique WHERE id IN (10, 11, 12, 13, 14, 15);
 
 INSERT INTO menu_dynamique (id, libelle, href, icone, niveau, ordre, idmenu_parent) VALUES
     (10, 'Consultation',          NULL,                'clipboard2-pulse', 1, 2, NULL),
     (11, 'Nouvelle consultation', '/consultations/new', 'plus',             2, 1, 10),
-    (12, 'Liste',                 '/consultations',     'list',             2, 2, 10);
+    (12, 'Liste',                 '/consultations',     'list',             2, 2, 10),
+    (13, 'Médicament',            NULL,                 'capsule',          1, 3, NULL),
+    (14, 'Nouveau médicament',    '/medicaments/new',   'plus',             2, 1, 13),
+    (15, 'Liste',                 '/medicaments',       'list',             2, 2, 13);
 
 INSERT INTO user_menu (idmenu, idrole, idutilisateur)
 SELECT m.id, r.id, NULL
 FROM menu_dynamique m CROSS JOIN role r
-WHERE r.code = 'MEDECIN' AND m.id IN (10, 11, 12);
+WHERE r.code = 'MEDECIN' AND m.id IN (10, 11, 12, 13, 14, 15);

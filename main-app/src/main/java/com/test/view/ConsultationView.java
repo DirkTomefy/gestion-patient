@@ -1,10 +1,14 @@
 package com.test.view;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
+import com.test.form.MesureSaisie;
+import com.test.model.Consultation;
+import com.test.model.ConsultationFille;
 import com.test.model.Parametre;
-import com.test.service.ConsultationService;
 
 public final class ConsultationView {
     private ConsultationView() {}
@@ -18,22 +22,35 @@ public final class ConsultationView {
                 Champ.of("etablissementId", "Établissement").icone("hospital").groupe(CHOIX)
                         .options(etablissements).obligatoire(),
                 Champ.of("dateHeure", "Date et heure").icone("calendar").groupe(CHOIX)
-                        .type(Champ.Type.DATE_HEURE).obligatoire(),
-                Champ.of("pouls", "Pouls (battements/min)").icone("heart-pulse").groupe(MESURES)
-                        .type(Champ.Type.NOMBRE).obligatoire()
-                        .bornes(String.valueOf(ConsultationService.POULS_MIN), String.valueOf(ConsultationService.POULS_MAX)),
-                Champ.of("temperature", "Température (°C)").icone("thermometer-half").groupe(MESURES)
-                        .type(Champ.Type.NOMBRE).obligatoire().pas("0.1")
-                        .bornes(ConsultationService.TEMPERATURE_MIN.toString(), ConsultationService.TEMPERATURE_MAX.toString()),
-                Champ.of("tensionSystolique", "Tension systolique (cmHg)").icone("activity").groupe(MESURES)
-                        .type(Champ.Type.NOMBRE).obligatoire().pas("0.1").placeholder("ex : 12")
-                        .bornes(ConsultationService.SYSTOLIQUE_MIN.toString(), ConsultationService.SYSTOLIQUE_MAX.toString()),
-                Champ.of("tensionDiastolique", "Tension diastolique (cmHg)").icone("activity").groupe(MESURES)
-                        .type(Champ.Type.NOMBRE).obligatoire().pas("0.1").placeholder("ex : 8")
-                        .bornes(ConsultationService.DIASTOLIQUE_MIN.toString(), ConsultationService.DIASTOLIQUE_MAX.toString()),
-                Champ.of("poids", "Poids (kg)").icone("speedometer2").groupe(MESURES)
-                        .type(Champ.Type.NOMBRE).obligatoire().pas("0.1")
-                        .bornes(ConsultationService.POIDS_MIN.toString(), ConsultationService.POIDS_MAX.toString()));
+                        .type(Champ.Type.DATE_HEURE).obligatoire());
+    }
+
+    public static String mesures(List<Parametre> types, List<MesureSaisie> mesures, Erreurs erreurs) {
+        if (erreurs == null) erreurs = new Erreurs();
+        StringBuilder sb = new StringBuilder("<fieldset class=\"dfw-groupe\"><legend class=\"h5\">")
+                .append(View.esc(MESURES)).append("</legend><div class=\"row g-3\">\n");
+        for (int i = 0; i < types.size(); i++) {
+            Parametre type = types.get(i);
+            String prefixe = "mesures[" + i + "]";
+            sb.append("<input type=\"hidden\" name=\"").append(prefixe).append(".parametreId\" value=\"")
+              .append(type.getId()).append("\">\n");
+            Champ c = Champ.of("valeur", type.getLibelle() + " (" + type.getUnite() + ")")
+                    .icone(type.getIcone()).type(Champ.Type.NOMBRE).parametre(prefixe + ".valeur")
+                    .pas(type.getPas())
+                    .bornes(Parametre.court(type.getValeurMin()), Parametre.court(type.getValeurMax()));
+            if (type.isObligatoire()) c.obligatoire();
+            sb.append(View.champSaisie(saisiePour(type, mesures), null, c, erreurs.get(type.getCode())));
+        }
+        return sb.append("</div></fieldset>\n").toString();
+    }
+
+    private static MesureSaisie saisiePour(Parametre type, List<MesureSaisie> mesures) {
+        if (mesures != null) {
+            for (MesureSaisie m : mesures) {
+                if (type.getId().equals(m.getParametreId())) return m;
+            }
+        }
+        return new MesureSaisie(type.getId());
     }
 
     public static final List<Champ> COLONNES = List.of(
@@ -42,26 +59,55 @@ public final class ConsultationView {
             Champ.of("etablissement.nom", "Établissement").icone("hospital"),
             Champ.of("medecin.nomComplet", "Médecin").icone("person-badge"));
 
-    public static final List<Champ> FICHE = List.of(
-            Champ.of("dateHeure", "Date et heure").icone("calendar"),
-            Champ.of("patient.nomComplet", "Patient").icone("user").lien("/patients/fiche?id={patient.id}"),
-            Champ.of("medecin.nomComplet", "Médecin").icone("person-badge").format(v -> v == null ? "" : "Dr " + v),
-            Champ.of("etablissement.nom", "Établissement").icone("hospital"),
-            Champ.of("parametre.pouls", "Pouls").icone("heart-pulse").format(v -> unite(v, "battements/min")),
-            Champ.of("parametre.temperature", "Température").icone("thermometer-half").format(v -> unite(v, "°C")),
-            Champ.of("parametre", "Tension").icone("activity")
-                    .format(v -> v instanceof Parametre p ? p.getTension() + " cmHg" : ""),
-            Champ.of("parametre.poids", "Poids").icone("speedometer2").format(v -> unite(v, "kg")));
+    public static List<Champ> fiche(Consultation c) {
+        List<Champ> l = new ArrayList<>(List.of(
+                Champ.of("dateHeure", "Date et heure").icone("calendar"),
+                Champ.of("patient.nomComplet", "Patient").icone("user").lien("/patients/fiche?id={patient.id}"),
+                Champ.of("medecin.nomComplet", "Médecin").icone("person-badge").format(v -> v == null ? "" : "Dr " + v),
+                Champ.of("etablissement.nom", "Établissement").icone("hospital")));
+        l.addAll(filles(c));
+        return l;
+    }
 
-    public static final List<Champ> DETAIL = List.of(
-            Champ.of("medecin.nomComplet", "Médecin").icone("person-badge").format(v -> v == null ? "" : "Dr " + v),
-            Champ.of("etablissement.nom", "Établissement").icone("hospital"),
-            Champ.of("etablissement.adresse", "Adresse").icone("map-pin"),
-            Champ.of("parametre.pouls", "Pouls").icone("heart-pulse").format(v -> unite(v, "battements/min")),
-            Champ.of("parametre.temperature", "Température").icone("thermometer-half").format(v -> unite(v, "°C")),
-            Champ.of("parametre", "Tension").icone("activity")
-                    .format(v -> v instanceof Parametre p ? p.getTension() + " cmHg" : ""),
-            Champ.of("parametre.poids", "Poids").icone("speedometer2").format(v -> unite(v, "kg")));
+    public static List<Champ> detail(Consultation c) {
+        List<Champ> l = new ArrayList<>(List.of(
+                Champ.of("medecin.nomComplet", "Médecin").icone("person-badge").format(v -> v == null ? "" : "Dr " + v),
+                Champ.of("etablissement.nom", "Établissement").icone("hospital"),
+                Champ.of("etablissement.adresse", "Adresse").icone("map-pin")));
+        l.addAll(filles(c));
+        return l;
+    }
+
+    public static List<Champ> filles(Consultation c) {
+        List<ConsultationFille> tries = new ArrayList<>(c.getFilles());
+        tries.sort(Comparator.comparingInt((ConsultationFille p) -> p.getParametre().getOrdre())
+                .thenComparing(p -> p.getParametre().getId()));
+        ConsultationFille systolique = parCode(tries, Parametre.TENSION_SYSTOLIQUE);
+        ConsultationFille diastolique = parCode(tries, Parametre.TENSION_DIASTOLIQUE);
+        boolean tension = systolique != null && diastolique != null;
+
+        List<Champ> champs = new ArrayList<>();
+        for (ConsultationFille p : tries) {
+            if (tension && p == diastolique) continue;
+            if (tension && p == systolique) {
+                String texte = Parametre.court(systolique.getValeur()) + "/"
+                        + Parametre.court(diastolique.getValeur()) + " " + systolique.getParametre().getUnite();
+                champs.add(Champ.of("id", "Tension").icone(systolique.getParametre().getIcone()).format(v -> texte));
+                continue;
+            }
+            String texte = p.getTexte();
+            champs.add(Champ.of("id", p.getParametre().getLibelle()).icone(p.getParametre().getIcone())
+                    .format(v -> texte));
+        }
+        return champs;
+    }
+
+    private static ConsultationFille parCode(List<ConsultationFille> filles, String code) {
+        for (ConsultationFille p : filles) {
+            if (code.equals(p.getCode())) return p;
+        }
+        return null;
+    }
 
     public static final List<Champ> LIGNES = List.of(
             Champ.of("medicament.libelle", "Médicament").icone("capsule"),

@@ -3,6 +3,9 @@
 <%@ page import="java.util.Map" %>
 <%@ page import="com.test.form.ConsultationSaisie" %>
 <%@ page import="com.test.form.LigneSaisie" %>
+<%@ page import="com.test.form.MesureSaisie" %>
+<%@ page import="com.test.model.Parametre" %>
+<%@ page import="com.test.view.ConsultationView" %>
 <%@ page import="com.test.view.Champ" %>
 <%@ page import="com.test.view.Erreurs" %>
 <%@ page import="com.test.view.Icones" %>
@@ -41,6 +44,10 @@
     List<Champ> champs = (List<Champ>) request.getAttribute("champs");
     @SuppressWarnings("unchecked")
     Map<String, String> medicaments = (Map<String, String>) request.getAttribute("medicaments");
+    @SuppressWarnings("unchecked")
+    List<Parametre> parametres = (List<Parametre>) request.getAttribute("parametres");
+    @SuppressWarnings("unchecked")
+    List<MesureSaisie> mesures = (List<MesureSaisie>) request.getAttribute("mesures");
     Erreurs erreurs = (Erreurs) request.getAttribute("erreurs");
     String pageTitle = "Nouvelle consultation";
 %>
@@ -53,6 +60,7 @@
 <form class="card dfw-saisie" method="post" action="<%= ctx %>/consultations/save">
     <div class="card-body">
         <%= View.champs(saisie, "consultation", champs, erreurs) %>
+        <%= ConsultationView.mesures(parametres, mesures, erreurs) %>
 
         <fieldset class="dfw-groupe">
             <legend class="h5">Ordonnance</legend>

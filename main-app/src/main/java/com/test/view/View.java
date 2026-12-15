@@ -183,7 +183,7 @@ public final class View {
         return sb.toString();
     }
 
-    private static String champSaisie(Object objet, String prefixe, Champ c, String erreur) {
+    public static String champSaisie(Object objet, String prefixe, Champ c, String erreur) {
         String nom = esc(c.getNomParametre(prefixe));
         String id = "f_" + c.getNomParametre().replace('.', '_');
         Object brut = objet == null || c.getType() == Champ.Type.PASSWORD ? null : valeur(objet, c.getPropriete());

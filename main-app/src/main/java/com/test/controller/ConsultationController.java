@@ -19,6 +19,7 @@ import com.dirkfw.mapping.UrlHTTPMethod;
 import com.dirkfw.session.DfwSession;
 import com.test.form.ConsultationSaisie;
 import com.test.form.LigneSaisie;
+import com.test.form.MesureSaisie;
 import com.test.model.Consultation;
 import com.test.model.Medecin;
 import com.test.model.Patient;
@@ -87,36 +88,39 @@ public class ConsultationController {
         saisie.setDateHeure(LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES));
         List<LigneSaisie> lignes = new ArrayList<>();
         lignes.add(new LigneSaisie());
-        return formulaire(ctx, session, saisie, lignes, null);
+        return formulaire(ctx, session, saisie, null, lignes, null);
     }
 
     @SessionRequired(value = Role.MEDECIN, type = Medecin.class)
     @UrlMapping(value = "/consultations/save", httpMethod = UrlHTTPMethod.POST)
     public ModelAndView save(
             @ObjectParam(name = "consultation") ConsultationSaisie saisie,
+            @ObjectParam(name = "mesures") List<MesureSaisie> mesures,
             @ObjectParam(name = "lignes") List<LigneSaisie> lignes,
             ApplicationContext ctx,
             DfwSession session,
             HttpServletRequest request,
             HttpServletResponse response) throws IOException {
         ConsultationService service = service(ctx);
-        Erreurs erreurs = service.validate(saisie, lignes,
+        Erreurs erreurs = service.validate(saisie, mesures, lignes,
                 Saisie.valider(saisie, ConsultationView.saisie(service.patients(), service.etablissements())));
         if (!erreurs.isEmpty()) {
             if (lignes.isEmpty()) lignes.add(new LigneSaisie());
-            return formulaire(ctx, session, saisie, lignes, erreurs);
+            return formulaire(ctx, session, saisie, mesures, lignes, erreurs);
         }
         Medecin medecin = session.getAttribute(AuthController.SESSION_USER, Medecin.class);
-        Consultation saved = service.save(saisie, lignes, medecin.getId());
+        Consultation saved = service.save(saisie, mesures, lignes, medecin.getId());
         response.sendRedirect(request.getContextPath() + "/consultations/fiche?id=" + saved.getId());
         return null;
     }
 
     private ModelAndView formulaire(ApplicationContext ctx, DfwSession session, ConsultationSaisie saisie,
-                                    List<LigneSaisie> lignes, Erreurs erreurs) {
+                                    List<MesureSaisie> mesures, List<LigneSaisie> lignes, Erreurs erreurs) {
         ConsultationService service = service(ctx);
         ModelAndView mv = Pages.view("consultation-form", ctx, session);
         mv.setAttribute("saisie", saisie);
+        mv.setAttribute("parametres", service.parametres());
+        mv.setAttribute("mesures", mesures);
         mv.setAttribute("lignes", lignes);
         mv.setAttribute("champs", ConsultationView.saisie(service.patients(), service.etablissements()));
         mv.setAttribute("medicaments", service.medicaments());

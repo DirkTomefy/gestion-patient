@@ -2,6 +2,11 @@ package com.test.model;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -12,7 +17,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 
 @Entity
@@ -39,8 +46,10 @@ public class Consultation implements Serializable {
     @Column(name = "date_heure", nullable = false)
     private LocalDateTime dateHeure;
 
-    @OneToOne(mappedBy = "consultation", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Parametre parametre;
+    @OneToMany(mappedBy = "consultation", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @Fetch(FetchMode.SUBSELECT)
+    @OrderBy("id")
+    private List<ConsultationFille> filles = new ArrayList<>();
 
     @OneToOne(mappedBy = "consultation", cascade = CascadeType.ALL, orphanRemoval = true)
     private Ordonnance ordonnance;
@@ -62,11 +71,11 @@ public class Consultation implements Serializable {
     public LocalDateTime getDateHeure() { return dateHeure; }
     public void setDateHeure(LocalDateTime dateHeure) { this.dateHeure = dateHeure; }
 
-    public Parametre getParametre() { return parametre; }
+    public List<ConsultationFille> getFilles() { return filles; }
 
-    public void setParametre(Parametre parametre) {
-        this.parametre = parametre;
-        if (parametre != null) parametre.setConsultation(this);
+    public void ajouter(ConsultationFille fille) {
+        fille.setConsultation(this);
+        filles.add(fille);
     }
 
     public Ordonnance getOrdonnance() { return ordonnance; }

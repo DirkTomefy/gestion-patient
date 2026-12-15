@@ -2,18 +2,25 @@
 
 declare(strict_types=1);
 
-$patient = false;
+$fiche = null;
+$erreur = null;
 if ($id > 0) {
-    $requete = db()->prepare(
-        'SELECT u.id, u.nom, u.prenom, p.sexe, p.date_naissance, p.lieu_naissance,
-                p.situation_matrimoniale, p.nationalite, p.cin
-         FROM patient p JOIN utilisateur u ON u.id = p.id
-         WHERE p.id = ?');
-    $requete->execute([$id]);
-    $patient = $requete->fetch();
+    try {
+        $fiche = api('/api/patient', ['id' => $id]);
+    } catch (RuntimeException | JsonException $ex) {
+        $erreur = $ex->getMessage();
+    }
 }
 
-if (!$patient) {
+if ($erreur !== null) {
+    http_response_code(502);
+    entete('Erreur');
+    echo '<p><a href="/">&larr; Patients</a></p><h1>Fiche indisponible</h1><p>' . e($erreur) . '</p>';
+    pied();
+    exit;
+}
+
+if (!$fiche) {
     http_response_code(404);
     entete('Patient introuvable');
     echo '<p><a href="/">&larr; Patients</a></p><h1>Patient introuvable</h1>';
@@ -21,37 +28,39 @@ if (!$patient) {
     exit;
 }
 
-$requete = db()->prepare(
-    'SELECT c.id, c.date_heure, e.nom AS etablissement, e.adresse,
-            m.nom AS medecin_nom, m.prenom AS medecin_prenom,
-            pa.pouls, pa.temperature, pa.tension_systolique, pa.tension_diastolique, pa.poids
-     FROM consultation c
-     JOIN etablissement e ON e.id = c.etablissement_id
-     JOIN utilisateur m ON m.id = c.medecin_id
-     LEFT JOIN parametre pa ON pa.consultation_id = c.id
-     WHERE c.patient_id = ?
-     ORDER BY c.date_heure DESC, c.id DESC');
-$requete->execute([$id]);
-$consultations = $requete->fetchAll();
+function parametres_affiches(array $filles): array
+{
+    usort($filles, fn($a, $b) => [$a['parametre']['ordre'], $a['parametre']['id']]
+        <=> [$b['parametre']['ordre'], $b['parametre']['id']]);
+    $parCode = [];
+    foreach ($filles as $p) {
+        $parCode[$p['parametre']['code']] = $p;
+    }
+    $systolique = $parCode['TENSION_SYSTOLIQUE'] ?? null;
+    $diastolique = $parCode['TENSION_DIASTOLIQUE'] ?? null;
 
-$requete = db()->prepare(
-    'SELECT o.consultation_id, me.libelle, l.posologie, l.nb_jours
-     FROM ligne_ordonnance l
-     JOIN ordonnance o ON o.id = l.ordonnance_id
-     JOIN consultation c ON c.id = o.consultation_id
-     JOIN medicament me ON me.id = l.medicament_id
-     WHERE c.patient_id = ?
-     ORDER BY l.id');
-$requete->execute([$id]);
-$lignes = [];
-foreach ($requete->fetchAll() as $l) {
-    $lignes[$l['consultation_id']][] = $l;
+    $lignes = [];
+    foreach ($filles as $p) {
+        $code = $p['parametre']['code'];
+        if ($systolique && $diastolique && $code === 'TENSION_DIASTOLIQUE') {
+            continue;
+        }
+        if ($systolique && $diastolique && $code === 'TENSION_SYSTOLIQUE') {
+            $lignes[] = ['Tension', nombre($systolique['valeur']) . '/' . nombre($diastolique['valeur'])
+                . ' ' . $systolique['parametre']['unite']];
+            continue;
+        }
+        $lignes[] = [$p['parametre']['libelle'], nombre($p['valeur']) . ' ' . $p['parametre']['unite']];
+    }
+    return $lignes;
 }
 
-$naissance = new DateTimeImmutable($patient['date_naissance']);
+$patient = $fiche['patient'];
+$consultations = $fiche['consultations'] ?? [];
+$naissance = new DateTimeImmutable($patient['dateNaissance']);
 $age = $naissance->diff(new DateTimeImmutable('today'))->y;
 $qrcode = config('QRCODE_IMAGE_URL');
-$nom = trim($patient['nom'] . ' ' . $patient['prenom']);
+$nom = trim($patient['nom'] . ' ' . ($patient['prenom'] ?? ''));
 
 entete($nom);
 ?>
@@ -62,9 +71,9 @@ entete($nom);
     <dl>
         <dt>Identifiant</dt><dd><?= (int) $patient['id'] ?></dd>
         <dt>Sexe</dt><dd><?= $patient['sexe'] === 'F' ? 'Féminin' : 'Masculin' ?></dd>
-        <dt>Date de naissance</dt><dd><?= e(date_fr($patient['date_naissance'])) ?> (<?= $age ?> ans)</dd>
-        <dt>Lieu de naissance</dt><dd><?= e($patient['lieu_naissance']) ?></dd>
-        <dt>Situation matrimoniale</dt><dd><?= e($patient['situation_matrimoniale']) ?></dd>
+        <dt>Date de naissance</dt><dd><?= e(date_fr($patient['dateNaissance'])) ?> (<?= $age ?> ans)</dd>
+        <dt>Lieu de naissance</dt><dd><?= e($patient['lieuNaissance']) ?></dd>
+        <dt>Situation matrimoniale</dt><dd><?= e($patient['situationMatrimoniale']) ?></dd>
         <dt>Nationalité</dt><dd><?= e($patient['nationalite']) ?></dd>
         <dt>N° CIN</dt><dd><?= e($patient['cin']) ?></dd>
     </dl>
@@ -81,34 +90,34 @@ entete($nom);
 <?php endif; ?>
 
 <?php foreach ($consultations as $c): ?>
+<?php $lignes = $c['ordonnance']['lignes'] ?? []; ?>
 <article class="consultation">
-    <h3><?= e(date_fr($c['date_heure'], true)) ?> — <?= e($c['etablissement']) ?></h3>
+    <h3><?= e(date_fr($c['dateHeure'], true)) ?> — <?= e($c['etablissement']['nom']) ?></h3>
     <p class="secondaire">
-        Dr <?= e(trim($c['medecin_nom'] . ' ' . $c['medecin_prenom'])) ?>
-        <?= $c['adresse'] ? '· ' . e($c['adresse']) : '' ?>
+        Dr <?= e(trim($c['medecin']['nom'] . ' ' . ($c['medecin']['prenom'] ?? ''))) ?>
+        <?= !empty($c['etablissement']['adresse']) ? '· ' . e($c['etablissement']['adresse']) : '' ?>
     </p>
 
-    <?php if ($c['pouls'] !== null): ?>
+    <?php if (!empty($c['filles'])): ?>
     <ul class="parametres">
-        <li><strong>Pouls</strong> <?= (int) $c['pouls'] ?> battements/min</li>
-        <li><strong>Température</strong> <?= e(nombre($c['temperature'])) ?> °C</li>
-        <li><strong>Tension</strong> <?= e(nombre($c['tension_systolique'])) ?>/<?= e(nombre($c['tension_diastolique'])) ?> cmHg</li>
-        <li><strong>Poids</strong> <?= e(nombre($c['poids'])) ?> kg</li>
+        <?php foreach (parametres_affiches($c['filles']) as [$libelle, $valeur]): ?>
+        <li><strong><?= e($libelle) ?></strong> <?= e($valeur) ?></li>
+        <?php endforeach; ?>
     </ul>
     <?php endif; ?>
 
     <h4>Ordonnance</h4>
-    <?php if (empty($lignes[$c['id']])): ?>
+    <?php if (!$lignes): ?>
         <p class="secondaire">Aucun médicament prescrit.</p>
     <?php else: ?>
     <table>
         <thead><tr><th>Médicament</th><th>Posologie</th><th>Durée</th></tr></thead>
         <tbody>
-        <?php foreach ($lignes[$c['id']] as $l): ?>
+        <?php foreach ($lignes as $l): ?>
             <tr>
-                <td><?= e($l['libelle']) ?></td>
+                <td><?= e($l['medicament']['libelle']) ?></td>
                 <td><?= e($l['posologie']) ?></td>
-                <td><?= (int) $l['nb_jours'] ?> jour(s)</td>
+                <td><?= (int) $l['nbJours'] ?> jour(s)</td>
             </tr>
         <?php endforeach; ?>
         </tbody>

@@ -44,6 +44,35 @@ function db(): PDO
     return $pdo;
 }
 
+function api(string $chemin, array $parametres = []): ?array
+{
+    $base = rtrim((string) config('API_URL', 'http://localhost:9080/test'), '/');
+    $url = $base . $chemin . ($parametres ? '?' . http_build_query($parametres) : '');
+    $contexte = stream_context_create(['http' => [
+        'method' => 'GET',
+        'header' => "Accept: application/json\r\nX-Api-Key: " . config('API_KEY', ''),
+        'timeout' => (float) config('API_TIMEOUT', '5'),
+        'ignore_errors' => true,
+    ]]);
+    $corps = @file_get_contents($url, false, $contexte);
+    if ($corps === false) {
+        throw new RuntimeException('API injoignable : ' . $url);
+    }
+    $statut = 0;
+    foreach ($http_response_header ?? [] as $ligne) {
+        if (preg_match('#^HTTP/\S+\s+(\d{3})#', $ligne, $m)) {
+            $statut = (int) $m[1];
+        }
+    }
+    if ($statut === 404) {
+        return null;
+    }
+    if ($statut !== 200) {
+        throw new RuntimeException('Réponse HTTP ' . $statut . ' de l\'API : ' . $url);
+    }
+    return json_decode($corps, true, 512, JSON_THROW_ON_ERROR);
+}
+
 function e(mixed $valeur): string
 {
     return htmlspecialchars((string) ($valeur ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');

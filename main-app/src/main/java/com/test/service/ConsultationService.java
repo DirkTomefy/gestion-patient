@@ -2,6 +2,7 @@ package com.test.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -12,33 +13,26 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.test.form.ConsultationSaisie;
 import com.test.form.LigneSaisie;
+import com.test.form.MesureSaisie;
 import com.test.model.Consultation;
 import com.test.model.Etablissement;
 import com.test.model.LigneOrdonnance;
 import com.test.model.Medicament;
 import com.test.model.Ordonnance;
-import com.test.model.Parametre;
+import com.test.model.ConsultationFille;
 import com.test.model.Patient;
+import com.test.model.Parametre;
 import com.test.repository.ConsultationRepository;
 import com.test.repository.EtablissementRepository;
 import com.test.repository.MedecinRepository;
 import com.test.repository.MedicamentRepository;
 import com.test.repository.PatientRepository;
+import com.test.repository.ParametreRepository;
 import com.test.view.Erreurs;
 
 @Service("consultationService")
 @Transactional
 public class ConsultationService {
-    public static final int POULS_MIN = 20;
-    public static final int POULS_MAX = 250;
-    public static final BigDecimal TEMPERATURE_MIN = new BigDecimal("30.0");
-    public static final BigDecimal TEMPERATURE_MAX = new BigDecimal("45.0");
-    public static final BigDecimal SYSTOLIQUE_MIN = new BigDecimal("5.0");
-    public static final BigDecimal SYSTOLIQUE_MAX = new BigDecimal("30.0");
-    public static final BigDecimal DIASTOLIQUE_MIN = new BigDecimal("2.0");
-    public static final BigDecimal DIASTOLIQUE_MAX = new BigDecimal("20.0");
-    public static final BigDecimal POIDS_MIN = new BigDecimal("0.5");
-    public static final BigDecimal POIDS_MAX = new BigDecimal("500.0");
     public static final int JOURS_MAX = 365;
     public static final int POSOLOGIE_MAX = 255;
 
@@ -47,18 +41,21 @@ public class ConsultationService {
     private final MedecinRepository medecinRepository;
     private final EtablissementRepository etablissementRepository;
     private final MedicamentRepository medicamentRepository;
+    private final ParametreRepository parametreRepository;
 
     @Autowired
     public ConsultationService(ConsultationRepository repository,
                                PatientRepository patientRepository,
                                MedecinRepository medecinRepository,
                                EtablissementRepository etablissementRepository,
-                               MedicamentRepository medicamentRepository) {
+                               MedicamentRepository medicamentRepository,
+                               ParametreRepository parametreRepository) {
         this.repository = repository;
         this.patientRepository = patientRepository;
         this.medecinRepository = medecinRepository;
         this.etablissementRepository = etablissementRepository;
         this.medicamentRepository = medicamentRepository;
+        this.parametreRepository = parametreRepository;
     }
 
     @Transactional(readOnly = true)
@@ -104,7 +101,13 @@ public class ConsultationService {
     }
 
     @Transactional(readOnly = true)
-    public Erreurs validate(ConsultationSaisie s, List<LigneSaisie> lignes, Erreurs erreurs) {
+    public List<Parametre> parametres() {
+        return parametreRepository.findAllByOrderByOrdreAscIdAsc();
+    }
+
+    @Transactional(readOnly = true)
+    public Erreurs validate(ConsultationSaisie s, List<MesureSaisie> mesures, List<LigneSaisie> lignes,
+                            Erreurs erreurs) {
         if (s.getPatientId() != null && !patientRepository.existsById(s.getPatientId())) {
             erreurs.ajouter("patientId", "Patient introuvable.");
         }
@@ -114,17 +117,7 @@ public class ConsultationService {
         if (s.getDateHeure() != null && s.getDateHeure().isAfter(LocalDateTime.now())) {
             erreurs.ajouter("dateHeure", "La consultation ne peut pas être dans le futur.");
         }
-        entre(erreurs, "pouls", "Le pouls", s.getPouls(), POULS_MIN, POULS_MAX, "battements/min");
-        entre(erreurs, "temperature", "La température", s.getTemperature(), TEMPERATURE_MIN, TEMPERATURE_MAX, "°C");
-        entre(erreurs, "tensionSystolique", "La tension systolique", s.getTensionSystolique(),
-                SYSTOLIQUE_MIN, SYSTOLIQUE_MAX, "cmHg");
-        entre(erreurs, "tensionDiastolique", "La tension diastolique", s.getTensionDiastolique(),
-                DIASTOLIQUE_MIN, DIASTOLIQUE_MAX, "cmHg");
-        if (s.getTensionSystolique() != null && s.getTensionDiastolique() != null
-                && s.getTensionDiastolique().compareTo(s.getTensionSystolique()) >= 0) {
-            erreurs.ajouter("tensionDiastolique", "La tension diastolique doit être inférieure à la systolique.");
-        }
-        entre(erreurs, "poids", "Le poids", s.getPoids(), POIDS_MIN, POIDS_MAX, "kg");
+        validerMesures(mesures, erreurs);
 
         for (int i = 0; i < lignes.size(); i++) {
             LigneSaisie l = lignes.get(i);
@@ -146,20 +139,19 @@ public class ConsultationService {
         return erreurs;
     }
 
-    public Consultation save(ConsultationSaisie s, List<LigneSaisie> lignes, Long medecinId) {
+    public Consultation save(ConsultationSaisie s, List<MesureSaisie> mesures, List<LigneSaisie> lignes,
+                             Long medecinId) {
         Consultation c = new Consultation();
         c.setPatient(patientRepository.getReferenceById(s.getPatientId()));
         c.setMedecin(medecinRepository.getReferenceById(medecinId));
         c.setEtablissement(etablissementRepository.getReferenceById(s.getEtablissementId()));
         c.setDateHeure(s.getDateHeure());
 
-        Parametre p = new Parametre();
-        p.setPouls(s.getPouls());
-        p.setTemperature(s.getTemperature());
-        p.setTensionSystolique(s.getTensionSystolique());
-        p.setTensionDiastolique(s.getTensionDiastolique());
-        p.setPoids(s.getPoids());
-        c.setParametre(p);
+        Map<Long, BigDecimal> valeurs = valeurs(mesures);
+        for (Parametre type : parametres()) {
+            BigDecimal v = valeurs.get(type.getId());
+            if (v != null) c.ajouter(new ConsultationFille(type, v));
+        }
 
         if (!lignes.isEmpty()) {
             Ordonnance o = new Ordonnance();
@@ -179,10 +171,44 @@ public class ConsultationService {
         repository.deleteAll(repository.findByPatientId(patientId));
     }
 
-    private static <T extends Comparable<T>> void entre(Erreurs erreurs, String champ, String libelle,
-                                                       T valeur, T min, T max, String unite) {
-        if (valeur != null && (valeur.compareTo(min) < 0 || valeur.compareTo(max) > 0)) {
-            erreurs.ajouter(champ, libelle + " doit être entre " + min + " et " + max + " " + unite + ".");
+    private void validerMesures(List<MesureSaisie> mesures, Erreurs erreurs) {
+        Map<Long, BigDecimal> valeurs = valeurs(mesures);
+        Map<String, BigDecimal> parCode = new HashMap<>();
+
+        for (Parametre type : parametres()) {
+            BigDecimal v = valeurs.remove(type.getId());
+            if (v == null) {
+                if (type.isObligatoire()) erreurs.ajouter(type.getCode(), type.getLibelle() + " est obligatoire.");
+                continue;
+            }
+            if (v.compareTo(type.getValeurMin()) < 0 || v.compareTo(type.getValeurMax()) > 0) {
+                erreurs.ajouter(type.getCode(), type.getLibelle() + " doit être entre "
+                        + Parametre.court(type.getValeurMin()) + " et "
+                        + Parametre.court(type.getValeurMax()) + " " + type.getUnite() + ".");
+            } else if (v.stripTrailingZeros().scale() > type.getDecimales()) {
+                erreurs.ajouter(type.getCode(), type.getDecimales() == 0
+                        ? type.getLibelle() + " doit être un nombre entier."
+                        : type.getLibelle() + " : " + type.getDecimales() + " chiffre(s) après la virgule au maximum.");
+            }
+            parCode.put(type.getCode(), v);
         }
+        if (!valeurs.isEmpty()) {
+            erreurs.ajouter("Paramètre inconnu (id=" + valeurs.keySet() + ").");
+        }
+
+        BigDecimal systolique = parCode.get(Parametre.TENSION_SYSTOLIQUE);
+        BigDecimal diastolique = parCode.get(Parametre.TENSION_DIASTOLIQUE);
+        if (systolique != null && diastolique != null && diastolique.compareTo(systolique) >= 0) {
+            erreurs.ajouter(Parametre.TENSION_DIASTOLIQUE,
+                    "La tension diastolique doit être inférieure à la systolique.");
+        }
+    }
+
+    private static Map<Long, BigDecimal> valeurs(List<MesureSaisie> mesures) {
+        Map<Long, BigDecimal> valeurs = new HashMap<>();
+        for (MesureSaisie m : mesures) {
+            if (m.getParametreId() != null && m.getValeur() != null) valeurs.put(m.getParametreId(), m.getValeur());
+        }
+        return valeurs;
     }
 }

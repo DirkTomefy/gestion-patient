@@ -16,7 +16,7 @@
     <a <%= Ui.bouton("retour") %> href="<%= ctx %>/consultations"><%= Ui.contenu("retour", "Retour à la liste") %></a>
 </div>
 
-<%= View.fiche(ctx, consultation, ConsultationView.FICHE, "{patient.nomComplet} — {dateHeure}") %>
+<%= View.fiche(ctx, consultation, ConsultationView.fiche(consultation), "{patient.nomComplet} — {dateHeure}") %>
 
 <h2 class="h4 mt-4">Ordonnance</h2>
 <%= View.liste(ctx, lignes, ConsultationView.LIGNES, null, "Aucun médicament prescrit.") %>

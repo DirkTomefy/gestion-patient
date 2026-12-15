@@ -2,6 +2,8 @@ package com.test.model;
 
 import java.io.Serializable;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -40,6 +42,7 @@ public class LigneOrdonnance implements Serializable {
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
+    @JsonIgnore
     public Ordonnance getOrdonnance() { return ordonnance; }
     public void setOrdonnance(Ordonnance ordonnance) { this.ordonnance = ordonnance; }
 
