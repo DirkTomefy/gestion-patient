@@ -4,6 +4,12 @@ CREATE DATABASE IF NOT EXISTS gestion_patient
 
 USE gestion_patient;
 
+DROP TABLE IF EXISTS ligne_ordonnance;
+DROP TABLE IF EXISTS ordonnance;
+DROP TABLE IF EXISTS parametre;
+DROP TABLE IF EXISTS consultation;
+DROP TABLE IF EXISTS medicament;
+DROP TABLE IF EXISTS etablissement;
 DROP TABLE IF EXISTS user_menu;
 DROP TABLE IF EXISTS menu_dynamique;
 DROP TABLE IF EXISTS patient;

@@ -50,13 +50,6 @@ public class PatientController {
         return patient;
     }
 
-    private static boolean refuser(DfwSession session, HttpServletRequest request,
-                                   HttpServletResponse response) throws IOException {
-        if (Role.MEDECIN.equals(session.getAttribute(AuthController.SESSION_ROLE))) return false;
-        response.sendRedirect(request.getContextPath() + "/login");
-        return true;
-    }
-
     @UrlMapping("/")
     public ModelAndView home(HttpServletRequest request, HttpServletResponse response)
             throws IOException {
@@ -67,7 +60,7 @@ public class PatientController {
     @UrlMapping("/patients")
     public ModelAndView list(ApplicationContext ctx, DfwSession session,
                              HttpServletRequest request, HttpServletResponse response) throws IOException {
-        if (refuser(session, request, response)) return null;
+        if (Pages.refuser(session, request, response)) return null;
         ModelAndView mv = Pages.view("patient-list", ctx, session);
         mv.setAttribute("patients", service(ctx).findAll());
         return mv;
@@ -77,7 +70,7 @@ public class PatientController {
     public ModelAndView fiche(@RequestParam(name = "id") Long id,
                               ApplicationContext ctx, DfwSession session,
                               HttpServletRequest request, HttpServletResponse response) throws IOException {
-        if (refuser(session, request, response)) return null;
+        if (Pages.refuser(session, request, response)) return null;
         ModelAndView mv = Pages.view("patient-fiche", ctx, session);
         mv.setAttribute("patient", findOr404(ctx, id));
         String qrcode = Proprietes.get("qrcode.url");
@@ -95,7 +88,7 @@ public class PatientController {
             @RequestParam(name = "dateNaissance_max", isRequired = false) String neAvant,
             ApplicationContext ctx, DfwSession session,
             HttpServletRequest request, HttpServletResponse response) throws IOException {
-        if (refuser(session, request, response)) return null;
+        if (Pages.refuser(session, request, response)) return null;
         LocalDate min = parseDate(neApres);
         LocalDate max = parseDate(neAvant);
         if (min != null && max != null && min.isAfter(max)) {
@@ -122,7 +115,7 @@ public class PatientController {
     public ModelAndView createForm(ApplicationContext ctx, DfwSession session,
                                    HttpServletRequest request, HttpServletResponse response)
             throws IOException {
-        if (refuser(session, request, response)) return null;
+        if (Pages.refuser(session, request, response)) return null;
         ModelAndView mv = Pages.view("patient-form", ctx, session);
         mv.setAttribute("patient", new Patient());
         return mv;
@@ -133,7 +126,7 @@ public class PatientController {
             @RequestParam(name = "id") Long id,
             ApplicationContext ctx, DfwSession session,
             HttpServletRequest request, HttpServletResponse response) throws IOException {
-        if (refuser(session, request, response)) return null;
+        if (Pages.refuser(session, request, response)) return null;
         ModelAndView mv = Pages.view("patient-form", ctx, session);
         mv.setAttribute("patient", findOr404(ctx, id));
         return mv;

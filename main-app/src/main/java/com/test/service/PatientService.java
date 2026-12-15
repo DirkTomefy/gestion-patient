@@ -25,16 +25,19 @@ public class PatientService {
     private final UtilisateurRepository utilisateurRepository;
     private final RoleRepository roleRepository;
     private final PatientEventPublisher evenements;
+    private final ConsultationService consultations;
 
     @Autowired
     public PatientService(PatientRepository repository,
                           UtilisateurRepository utilisateurRepository,
                           RoleRepository roleRepository,
-                          PatientEventPublisher evenements) {
+                          PatientEventPublisher evenements,
+                          ConsultationService consultations) {
         this.repository = repository;
         this.utilisateurRepository = utilisateurRepository;
         this.roleRepository = roleRepository;
         this.evenements = evenements;
+        this.consultations = consultations;
     }
 
     @Transactional(readOnly = true)
@@ -113,6 +116,7 @@ public class PatientService {
     }
 
     public void delete(Long id) {
+        consultations.deleteByPatient(id);
         repository.deleteById(id);
         apresCommit(() -> evenements.suppression(id));
     }

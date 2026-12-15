@@ -133,15 +133,31 @@ public final class View {
                                     List<Champ> champs, Erreurs erreurs,
                                     String libelleBouton, String urlAnnuler) {
         if (erreurs == null) erreurs = new Erreurs();
-        StringBuilder sb = new StringBuilder();
-        if (!erreurs.getGlobales().isEmpty()) {
-            sb.append("<div class=\"alert alert-danger\" role=\"alert\"><ul class=\"mb-0\">");
-            for (String e : erreurs.getGlobales()) sb.append("<li>").append(esc(e)).append("</li>");
-            sb.append("</ul></div>\n");
-        }
+        StringBuilder sb = new StringBuilder(alerte(erreurs));
         sb.append("<form class=\"card dfw-saisie\" method=\"post\" action=\"")
-          .append(esc(ctx + action)).append("\"><div class=\"card-body\">\n");
+          .append(esc(ctx + action)).append("\"><div class=\"card-body\">\n")
+          .append(champs(objet, prefixe, champs, erreurs));
 
+        sb.append("</div><div class=\"card-footer dfw-saisie-boutons\"><button type=\"submit\" ")
+          .append(Ui.bouton(Ui.cle(libelleBouton))).append(">")
+          .append(Ui.contenu(Ui.cle(libelleBouton), libelleBouton)).append("</button>");
+        if (urlAnnuler != null) {
+            sb.append("<a ").append(Ui.bouton("annuler")).append(" href=\"").append(esc(ctx + urlAnnuler)).append("\">")
+              .append(Ui.contenu("annuler", "Annuler")).append("</a>");
+        }
+        return sb.append("</div>\n</form>\n").toString();
+    }
+
+    public static String alerte(Erreurs erreurs) {
+        if (erreurs == null || erreurs.getGlobales().isEmpty()) return "";
+        StringBuilder sb = new StringBuilder("<div class=\"alert alert-danger\" role=\"alert\"><ul class=\"mb-0\">");
+        for (String e : erreurs.getGlobales()) sb.append("<li>").append(esc(e)).append("</li>");
+        return sb.append("</ul></div>\n").toString();
+    }
+
+    public static String champs(Object objet, String prefixe, List<Champ> champs, Erreurs erreurs) {
+        if (erreurs == null) erreurs = new Erreurs();
+        StringBuilder sb = new StringBuilder();
         String groupe = null;
         boolean ouvert = false;
         for (Champ c : champs) {
@@ -164,15 +180,7 @@ public final class View {
             sb.append(champSaisie(objet, prefixe, c, erreurs.get(c.getPropriete())));
         }
         if (ouvert) sb.append("</div></fieldset>\n");
-
-        sb.append("</div><div class=\"card-footer dfw-saisie-boutons\"><button type=\"submit\" ")
-          .append(Ui.bouton(Ui.cle(libelleBouton))).append(">")
-          .append(Ui.contenu(Ui.cle(libelleBouton), libelleBouton)).append("</button>");
-        if (urlAnnuler != null) {
-            sb.append("<a ").append(Ui.bouton("annuler")).append(" href=\"").append(esc(ctx + urlAnnuler)).append("\">")
-              .append(Ui.contenu("annuler", "Annuler")).append("</a>");
-        }
-        return sb.append("</div>\n</form>\n").toString();
+        return sb.toString();
     }
 
     private static String champSaisie(Object objet, String prefixe, Champ c, String erreur) {
@@ -204,6 +212,7 @@ public final class View {
         } else {
             String type = switch (c.getType()) {
                 case DATE -> "date";
+                case DATE_HEURE -> "datetime-local";
                 case NOMBRE -> "number";
                 case PASSWORD -> "password";
                 default -> "text";
@@ -215,6 +224,9 @@ public final class View {
             if (c.getMessageMotif() != null) sb.append(" title=\"").append(esc(c.getMessageMotif())).append('"');
             if (c.getPlaceholder() != null) sb.append(" placeholder=\"").append(esc(c.getPlaceholder())).append('"');
             if (c.isPasse()) sb.append(" min=\"1900-01-01\" max=\"").append(LocalDate.now()).append('"');
+            if (c.getPas() != null) sb.append(" step=\"").append(esc(c.getPas())).append('"');
+            if (c.getMinimum() != null) sb.append(" min=\"").append(esc(c.getMinimum())).append('"');
+            if (c.getMaximum() != null) sb.append(" max=\"").append(esc(c.getMaximum())).append('"');
             if (c.getType() == Champ.Type.PASSWORD) sb.append(" autocomplete=\"new-password\"");
             sb.append('>');
         }
