@@ -32,7 +32,7 @@
         <%= ConsultationView.mesures(parametres, mesures, erreurs) %>
     </div>
     <div class="card-footer dfw-saisie-boutons">
-        <button type="submit" <%= Ui.bouton("enregistrer") %>><%= Ui.contenu("enregistrer", "Enregistrer et passer à l'ordonnance") %></button>
+        <button type="submit" <%= Ui.bouton("enregistrer") %>><%= Ui.contenu("enregistrer", "Valider la consultation") %></button>
         <a <%= Ui.bouton("annuler") %> href="<%= ctx %>/consultations"><%= Ui.contenu("annuler", "Annuler") %></a>
     </div>
 </form>

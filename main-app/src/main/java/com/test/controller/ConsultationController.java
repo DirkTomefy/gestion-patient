@@ -107,7 +107,7 @@ public class ConsultationController {
         }
         Medecin medecin = session.getAttribute(AuthController.SESSION_USER, Medecin.class);
         Consultation saved = service.save(saisie, mesures, medecin.getId());
-        response.sendRedirect(request.getContextPath() + "/ordonnances/new?consultationId=" + saved.getId());
+        response.sendRedirect(request.getContextPath() + "/consultations/fiche?id=" + saved.getId());
         return null;
     }
 
