@@ -20,6 +20,16 @@ public interface PatientRepository extends JpaRepository<Patient, Long> {
 
     @Query("""
             SELECT p FROM Patient p
+            WHERE :texte IS NULL
+               OR LOWER(p.nom)    LIKE LOWER(CONCAT('%', :texte, '%'))
+               OR LOWER(p.prenom) LIKE LOWER(CONCAT('%', :texte, '%'))
+               OR p.cin LIKE CONCAT('%', :texte, '%')
+            ORDER BY p.nom, p.prenom
+            """)
+    List<Patient> rechercher(@Param("texte") String texte);
+
+    @Query("""
+            SELECT p FROM Patient p
             WHERE (:texte IS NULL
                    OR LOWER(p.nom)    LIKE LOWER(CONCAT('%', :texte, '%'))
                    OR LOWER(p.prenom) LIKE LOWER(CONCAT('%', :texte, '%')))

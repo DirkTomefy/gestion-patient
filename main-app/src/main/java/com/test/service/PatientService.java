@@ -51,6 +51,11 @@ public class PatientService {
     }
 
     @Transactional(readOnly = true)
+    public List<Patient> rechercher(String texte) {
+        return repository.rechercher(blankToNull(texte));
+    }
+
+    @Transactional(readOnly = true)
     public List<Patient> search(String texte, String sexe, String cin, String nationalite,
                                 LocalDate neApres, LocalDate neAvant) {
         return repository.search(blankToNull(texte), blankToNull(sexe), blankToNull(cin),

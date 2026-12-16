@@ -1,5 +1,8 @@
 package com.test.controller;
 
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.context.ApplicationContext;
 
 import com.dirkfw.annotation.Controller;
@@ -9,6 +12,7 @@ import com.dirkfw.annotation.UrlMapping;
 import com.dirkfw.exception.DfwException;
 import com.test.config.Proprietes;
 import com.test.form.FichePatientApi;
+import com.test.form.PatientResumeApi;
 import com.test.model.Consultation;
 import com.test.model.Patient;
 import com.test.service.ConsultationService;
@@ -23,6 +27,17 @@ public class ApiController {
         if (!Proprietes.cleApiValide(request.getHeader("X-Api-Key"))) {
             throw new DfwException(HttpServletResponse.SC_UNAUTHORIZED, "En-tête X-Api-Key absent ou invalide.");
         }
+    }
+
+    @JsonResponse
+    @UrlMapping("/api/patients")
+    public List<PatientResumeApi> patients(@RequestParam(name = "q", isRequired = false) String q,
+                                           ApplicationContext ctx, HttpServletRequest request) {
+        verifierCle(request);
+        Map<Long, Long> nombres = ctx.getBean("consultationService", ConsultationService.class).nombreParPatient();
+        return ctx.getBean("patientService", PatientService.class).rechercher(q).stream()
+                .map(p -> new PatientResumeApi(p, nombres.getOrDefault(p.getId(), 0L)))
+                .toList();
     }
 
     @JsonResponse

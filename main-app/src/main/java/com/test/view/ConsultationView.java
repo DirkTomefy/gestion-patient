@@ -8,6 +8,7 @@ import java.util.Map;
 import com.test.form.MesureSaisie;
 import com.test.model.Consultation;
 import com.test.model.ConsultationFille;
+import com.test.model.Ordonnance;
 import com.test.model.Parametre;
 
 public final class ConsultationView {
@@ -107,6 +108,15 @@ public final class ConsultationView {
             if (code.equals(p.getCode())) return p;
         }
         return null;
+    }
+
+    public static final List<Champ> SAISIE_ORDONNANCE = List.of(
+            Champ.of("dateHeure", "Date et heure de l'ordonnance").icone("calendar")
+                    .type(Champ.Type.DATE_HEURE).obligatoire());
+
+    public static String prescription(Ordonnance o) {
+        String medecin = o.getMedecin() == null ? "" : " par Dr " + o.getMedecin().getNomComplet();
+        return "Prescrite le " + View.formater(o.getDateHeure()) + medecin;
     }
 
     public static final List<Champ> LIGNES = List.of(

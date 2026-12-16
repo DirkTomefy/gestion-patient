@@ -107,9 +107,15 @@ entete($nom);
     <?php endif; ?>
 
     <h4>Ordonnance</h4>
-    <?php if (!$lignes): ?>
-        <p class="secondaire">Aucun médicament prescrit.</p>
+    <?php if (empty($c['ordonnance'])): ?>
+        <p class="secondaire">Aucune ordonnance.</p>
     <?php else: ?>
+        <p class="secondaire">
+            Prescrite le <?= e(date_fr($c['ordonnance']['dateHeure'], true)) ?>
+            par Dr <?= e(trim($c['ordonnance']['medecin']['nom'] . ' ' . ($c['ordonnance']['medecin']['prenom'] ?? ''))) ?>
+        </p>
+    <?php endif; ?>
+    <?php if ($lignes): ?>
     <table>
         <thead><tr><th>Médicament</th><th>Posologie</th><th>Durée</th></tr></thead>
         <tbody>

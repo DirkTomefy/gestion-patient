@@ -4,20 +4,13 @@ declare(strict_types=1);
 
 $recherche = trim((string) ($_GET['q'] ?? ''));
 
-$sql = 'SELECT u.id, u.nom, u.prenom, p.sexe, p.date_naissance, p.cin,
-               (SELECT COUNT(*) FROM consultation c WHERE c.patient_id = p.id) AS nb_consultations
-        FROM patient p JOIN utilisateur u ON u.id = p.id';
-$parametres = [];
-if ($recherche !== '') {
-    $sql .= ' WHERE u.nom LIKE :nom OR u.prenom LIKE :prenom OR p.cin LIKE :cin';
-    $motif = '%' . $recherche . '%';
-    $parametres = ['nom' => $motif, 'prenom' => $motif, 'cin' => $motif];
+$patients = null;
+$erreur = null;
+try {
+    $patients = api('/api/patients', $recherche !== '' ? ['q' => $recherche] : []);
+} catch (RuntimeException | JsonException $ex) {
+    $erreur = $ex->getMessage();
 }
-$sql .= ' ORDER BY u.nom, u.prenom';
-
-$requete = db()->prepare($sql);
-$requete->execute($parametres);
-$patients = $requete->fetchAll();
 
 entete('Patients');
 ?>
@@ -28,7 +21,9 @@ entete('Patients');
     <button type="submit">Rechercher</button>
 </form>
 
-<?php if (!$patients): ?>
+<?php if ($erreur !== null): ?>
+    <p>Liste indisponible : <?= e($erreur) ?></p>
+<?php elseif (!$patients): ?>
     <p>Aucun patient trouvé.</p>
 <?php else: ?>
 <table>
@@ -38,9 +33,9 @@ entete('Patients');
         <tr>
             <td><a href="/patient/<?= (int) $p['id'] ?>"><?= e(trim($p['nom'] . ' ' . $p['prenom'])) ?></a></td>
             <td><?= $p['sexe'] === 'F' ? 'Féminin' : 'Masculin' ?></td>
-            <td><?= e(date_fr($p['date_naissance'])) ?></td>
+            <td><?= e(date_fr($p['dateNaissance'])) ?></td>
             <td><?= e($p['cin']) ?></td>
-            <td><?= (int) $p['nb_consultations'] ?></td>
+            <td><?= (int) $p['nbConsultations'] ?></td>
         </tr>
     <?php endforeach; ?>
     </tbody>

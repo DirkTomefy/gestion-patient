@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.test.form.ConsultationSaisie;
 import com.test.form.LigneSaisie;
 import com.test.form.MesureSaisie;
+import com.test.form.OrdonnanceSaisie;
 import com.test.model.Consultation;
 import com.test.model.Etablissement;
 import com.test.model.LigneOrdonnance;
@@ -69,6 +70,15 @@ public class ConsultationService {
     }
 
     @Transactional(readOnly = true)
+    public Map<Long, Long> nombreParPatient() {
+        Map<Long, Long> nombres = new HashMap<>();
+        for (Object[] ligne : repository.compterParPatient()) {
+            nombres.put((Long) ligne[0], (Long) ligne[1]);
+        }
+        return nombres;
+    }
+
+    @Transactional(readOnly = true)
     public List<Consultation> findByPatient(Long patientId) {
         return repository.findByPatientIdOrderByDateHeureDescIdDesc(patientId);
     }
@@ -106,8 +116,7 @@ public class ConsultationService {
     }
 
     @Transactional(readOnly = true)
-    public Erreurs validate(ConsultationSaisie s, List<MesureSaisie> mesures, List<LigneSaisie> lignes,
-                            Erreurs erreurs) {
+    public Erreurs validate(ConsultationSaisie s, List<MesureSaisie> mesures, Erreurs erreurs) {
         if (s.getPatientId() != null && !patientRepository.existsById(s.getPatientId())) {
             erreurs.ajouter("patientId", "Patient introuvable.");
         }
@@ -118,7 +127,40 @@ public class ConsultationService {
             erreurs.ajouter("dateHeure", "La consultation ne peut pas être dans le futur.");
         }
         validerMesures(mesures, erreurs);
+        return erreurs;
+    }
 
+    public Consultation save(ConsultationSaisie s, List<MesureSaisie> mesures, Long medecinId) {
+        Consultation c = new Consultation();
+        c.setPatient(patientRepository.getReferenceById(s.getPatientId()));
+        c.setMedecin(medecinRepository.getReferenceById(medecinId));
+        c.setEtablissement(etablissementRepository.getReferenceById(s.getEtablissementId()));
+        c.setDateHeure(s.getDateHeure());
+
+        Map<Long, BigDecimal> valeurs = valeurs(mesures);
+        for (Parametre type : parametres()) {
+            BigDecimal v = valeurs.get(type.getId());
+            if (v != null) c.ajouter(new ConsultationFille(type, v));
+        }
+        return repository.save(c);
+    }
+
+    @Transactional(readOnly = true)
+    public Erreurs validerOrdonnance(Consultation consultation, OrdonnanceSaisie s, List<LigneSaisie> lignes,
+                                     Erreurs erreurs) {
+        if (consultation.getOrdonnance() != null) {
+            erreurs.ajouter("Cette consultation a déjà une ordonnance.");
+        }
+        if (s.getDateHeure() != null) {
+            if (s.getDateHeure().isAfter(LocalDateTime.now())) {
+                erreurs.ajouter("dateHeure", "L'ordonnance ne peut pas être dans le futur.");
+            } else if (s.getDateHeure().isBefore(consultation.getDateHeure())) {
+                erreurs.ajouter("dateHeure", "L'ordonnance ne peut pas être antérieure à la consultation.");
+            }
+        }
+        if (lignes.isEmpty()) {
+            erreurs.ajouter("Ajouter au moins un médicament.");
+        }
         for (int i = 0; i < lignes.size(); i++) {
             LigneSaisie l = lignes.get(i);
             String n = "Médicament " + (i + 1) + " : ";
@@ -139,32 +181,21 @@ public class ConsultationService {
         return erreurs;
     }
 
-    public Consultation save(ConsultationSaisie s, List<MesureSaisie> mesures, List<LigneSaisie> lignes,
-                             Long medecinId) {
-        Consultation c = new Consultation();
-        c.setPatient(patientRepository.getReferenceById(s.getPatientId()));
-        c.setMedecin(medecinRepository.getReferenceById(medecinId));
-        c.setEtablissement(etablissementRepository.getReferenceById(s.getEtablissementId()));
-        c.setDateHeure(s.getDateHeure());
-
-        Map<Long, BigDecimal> valeurs = valeurs(mesures);
-        for (Parametre type : parametres()) {
-            BigDecimal v = valeurs.get(type.getId());
-            if (v != null) c.ajouter(new ConsultationFille(type, v));
+    public Ordonnance enregistrerOrdonnance(Long consultationId, OrdonnanceSaisie s, List<LigneSaisie> lignes,
+                                            Long medecinId) {
+        Consultation c = repository.findById(consultationId).orElseThrow();
+        Ordonnance o = new Ordonnance();
+        o.setMedecin(medecinRepository.getReferenceById(medecinId));
+        o.setDateHeure(s.getDateHeure());
+        for (LigneSaisie l : lignes) {
+            LigneOrdonnance ligne = new LigneOrdonnance();
+            ligne.setMedicament(medicamentRepository.getReferenceById(l.getMedicamentId()));
+            ligne.setPosologie(l.getPosologie().strip());
+            ligne.setNbJours(l.getNbJours());
+            o.ajouter(ligne);
         }
-
-        if (!lignes.isEmpty()) {
-            Ordonnance o = new Ordonnance();
-            for (LigneSaisie l : lignes) {
-                LigneOrdonnance ligne = new LigneOrdonnance();
-                ligne.setMedicament(medicamentRepository.getReferenceById(l.getMedicamentId()));
-                ligne.setPosologie(l.getPosologie().strip());
-                ligne.setNbJours(l.getNbJours());
-                o.ajouter(ligne);
-            }
-            c.setOrdonnance(o);
-        }
-        return repository.save(c);
+        c.setOrdonnance(o);
+        return repository.save(c).getOrdonnance();
     }
 
     public void deleteByPatient(Long patientId) {

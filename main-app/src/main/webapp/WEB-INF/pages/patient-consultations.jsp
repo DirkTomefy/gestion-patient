@@ -33,8 +33,14 @@
 <section class="mb-5" style="max-width:780px">
     <%= View.fiche(ctx, c, ConsultationView.detail(c), "{dateHeure} — {etablissement.nom}") %>
     <h2 class="h5 mt-3">Ordonnance</h2>
-    <%= View.liste(ctx, c.getOrdonnance() == null ? List.of() : c.getOrdonnance().getLignes(),
-            ConsultationView.LIGNES, null, "Aucun médicament prescrit.") %>
+    <% if (c.getOrdonnance() == null) { %>
+    <p class="text-secondary">Aucune ordonnance.
+        <% if (isMedecin) { %><a href="<%= ctx %>/ordonnances/new?consultationId=<%= c.getId() %>">Créer l'ordonnance</a><% } %>
+    </p>
+    <% } else { %>
+    <p class="text-secondary"><%= esc(ConsultationView.prescription(c.getOrdonnance())) %></p>
+    <%= View.liste(ctx, c.getOrdonnance().getLignes(), ConsultationView.LIGNES, null, "Aucun médicament prescrit.") %>
+    <% } %>
 </section>
 <% } %>
 

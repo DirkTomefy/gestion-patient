@@ -73,12 +73,17 @@ CREATE TABLE consultation_fille (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE ordonnance (
-    id              BIGINT NOT NULL AUTO_INCREMENT,
-    consultation_id BIGINT NOT NULL,
+    id              BIGINT   NOT NULL AUTO_INCREMENT,
+    consultation_id BIGINT   NOT NULL,
+    medecin_id      BIGINT   NOT NULL,
+    date_heure      DATETIME NOT NULL,
     PRIMARY KEY (id),
     UNIQUE KEY uk_ordonnance_consultation (consultation_id),
+    KEY fk_ordonnance_medecin (medecin_id),
     CONSTRAINT fk_ordonnance_consultation
-        FOREIGN KEY (consultation_id) REFERENCES consultation (id) ON DELETE CASCADE
+        FOREIGN KEY (consultation_id) REFERENCES consultation (id) ON DELETE CASCADE,
+    CONSTRAINT fk_ordonnance_medecin
+        FOREIGN KEY (medecin_id) REFERENCES medecin (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE ligne_ordonnance (
