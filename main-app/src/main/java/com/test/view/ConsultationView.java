@@ -121,6 +121,7 @@ public final class ConsultationView {
 
     public static final List<Champ> LIGNES = List.of(
             Champ.of("medicament.libelle", "Médicament").icone("capsule"),
+            Champ.of("medicament.type.libelle", "Type").icone("tag"),
             Champ.of("posologie", "Posologie"),
             Champ.of("nbJours", "Durée").icone("calendar").format(v -> unite(v, "jour(s)")));
 

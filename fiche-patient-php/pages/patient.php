@@ -117,11 +117,12 @@ entete($nom);
     <?php endif; ?>
     <?php if ($lignes): ?>
     <table>
-        <thead><tr><th>Médicament</th><th>Posologie</th><th>Durée</th></tr></thead>
+        <thead><tr><th>Médicament</th><th>Type</th><th>Posologie</th><th>Durée</th></tr></thead>
         <tbody>
         <?php foreach ($lignes as $l): ?>
             <tr>
                 <td><?= e($l['medicament']['libelle']) ?></td>
+                <td><?= e($l['medicament']['type']['libelle'] ?? '') ?></td>
                 <td><?= e($l['posologie']) ?></td>
                 <td><?= (int) $l['nbJours'] ?> jour(s)</td>
             </tr>

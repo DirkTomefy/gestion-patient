@@ -105,7 +105,8 @@ public class ConsultationService {
     public Map<String, String> medicaments() {
         Map<String, String> m = new LinkedHashMap<>();
         for (Medicament med : medicamentRepository.findAllByOrderByLibelleAsc()) {
-            m.put(String.valueOf(med.getId()), med.getLibelle());
+            m.put(String.valueOf(med.getId()),
+                    med.getLibelle() + (med.getType() == null ? "" : " — " + med.getType().getLibelle()));
         }
         return m;
     }

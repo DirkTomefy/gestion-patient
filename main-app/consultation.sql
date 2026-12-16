@@ -7,6 +7,7 @@ DROP TABLE IF EXISTS consultation_fille;
 DROP TABLE IF EXISTS parametre;
 DROP TABLE IF EXISTS consultation;
 DROP TABLE IF EXISTS medicament;
+DROP TABLE IF EXISTS type_medicament;
 DROP TABLE IF EXISTS etablissement;
 
 CREATE TABLE etablissement (
@@ -16,11 +17,22 @@ CREATE TABLE etablissement (
     PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE medicament (
+CREATE TABLE type_medicament (
     id      BIGINT       NOT NULL AUTO_INCREMENT,
-    libelle VARCHAR(150) NOT NULL,
+    libelle VARCHAR(50)  NOT NULL,
     PRIMARY KEY (id),
-    UNIQUE KEY uk_medicament_libelle (libelle)
+    UNIQUE KEY uk_type_medicament_libelle (libelle)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE medicament (
+    id                 BIGINT       NOT NULL AUTO_INCREMENT,
+    libelle            VARCHAR(150) NOT NULL,
+    type_medicament_id BIGINT       NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_medicament_libelle (libelle),
+    KEY fk_medicament_type (type_medicament_id),
+    CONSTRAINT fk_medicament_type
+        FOREIGN KEY (type_medicament_id) REFERENCES type_medicament (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE consultation (
@@ -114,15 +126,24 @@ INSERT INTO parametre (code, libelle, unite, icone, valeur_min, valeur_max, deci
     ('TENSION_DIASTOLIQUE', 'Tension diastolique', 'cmHg',           'activity',          2,   20, 1, TRUE, 4),
     ('POIDS',               'Poids',               'kg',             'speedometer2',    0.5,  500, 1, TRUE, 5);
 
-INSERT INTO medicament (libelle) VALUES
-    ('Paracétamol 500 mg'),
-    ('Ibuprofène 400 mg'),
-    ('Amoxicilline 500 mg'),
-    ('Métronidazole 250 mg'),
-    ('Cotrimoxazole 480 mg'),
-    ('Oméprazole 20 mg'),
-    ('Artéméther-luméfantrine 20/120 mg'),
-    ('Sels de réhydratation orale');
+INSERT INTO type_medicament (id, libelle) VALUES
+    (1, 'Comprimé'),
+    (2, 'Gélule'),
+    (3, 'Sirop'),
+    (4, 'Sachet'),
+    (5, 'Injectable'),
+    (6, 'Pommade'),
+    (7, 'Suppositoire');
+
+INSERT INTO medicament (libelle, type_medicament_id) VALUES
+    ('Paracétamol 500 mg', 1),
+    ('Ibuprofène 400 mg', 1),
+    ('Amoxicilline 500 mg', 2),
+    ('Métronidazole 250 mg', 1),
+    ('Cotrimoxazole 480 mg', 1),
+    ('Oméprazole 20 mg', 2),
+    ('Artéméther-luméfantrine 20/120 mg', 1),
+    ('Sels de réhydratation orale', 4);
 
 DELETE FROM menu_dynamique WHERE id IN (10, 11, 12, 13, 14, 15);
 

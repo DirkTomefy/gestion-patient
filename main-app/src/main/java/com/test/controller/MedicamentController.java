@@ -1,6 +1,7 @@
 package com.test.controller;
 
 import java.io.IOException;
+import java.util.List;
 
 import org.springframework.context.ApplicationContext;
 
@@ -18,6 +19,7 @@ import com.test.model.Medecin;
 import com.test.model.Medicament;
 import com.test.model.Role;
 import com.test.service.MedicamentService;
+import com.test.view.Champ;
 import com.test.view.Erreurs;
 import com.test.view.MedicamentView;
 import com.test.view.Pages;
@@ -70,7 +72,8 @@ public class MedicamentController {
                                  HttpServletRequest request, HttpServletResponse response) throws IOException {
         if (Pages.refuser(session, request, response)) return null;
         Medicament m = findOr404(ctx, id);
-        return formulaire(ctx, session, new MedicamentSaisie(m.getId(), m.getLibelle()), null);
+        return formulaire(ctx, session, new MedicamentSaisie(m.getId(), m.getLibelle(),
+                m.getType() == null ? null : m.getType().getId()), null);
     }
 
     @SessionRequired(value = Role.MEDECIN, type = Medecin.class)
@@ -79,8 +82,9 @@ public class MedicamentController {
                              ApplicationContext ctx, DfwSession session,
                              HttpServletRequest request, HttpServletResponse response) throws IOException {
         MedicamentService service = service(ctx);
-        Saisie.nettoyer(saisie, MedicamentView.SAISIE);
-        Erreurs erreurs = service.validate(saisie, Saisie.valider(saisie, MedicamentView.SAISIE));
+        List<Champ> champs = MedicamentView.saisie(service.types());
+        Saisie.nettoyer(saisie, champs);
+        Erreurs erreurs = service.validate(saisie, Saisie.valider(saisie, champs));
         if (!erreurs.isEmpty()) return formulaire(ctx, session, saisie, erreurs);
         Medicament saved = service.save(saisie);
         response.sendRedirect(request.getContextPath() + "/medicaments/fiche?id=" + saved.getId());
@@ -111,6 +115,7 @@ public class MedicamentController {
                                     Erreurs erreurs) {
         ModelAndView mv = Pages.view("medicament-form", ctx, session);
         mv.setAttribute("medicament", saisie);
+        mv.setAttribute("champs", MedicamentView.saisie(service(ctx).types()));
         mv.setAttribute("erreurs", erreurs);
         return mv;
     }
