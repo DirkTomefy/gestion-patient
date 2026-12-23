@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.function.Function;
 
 public final class Champ {
-    public enum Type { TEXTE, NOMBRE, DATE, SELECT, PASSWORD, CACHE }
+    public enum Type { TEXTE, NOMBRE, DATE, DATE_HEURE, SELECT, PASSWORD, CACHE }
 
     public enum Affichage { LISTE, FICHE, SAISIE, RECHERCHE }
 
@@ -25,6 +25,9 @@ public final class Champ {
     private String motif;
     private String messageMotif;
     private boolean passe;
+    private String pas;
+    private String minimum;
+    private String maximum;
     private String icone;
     private String classe;
     private String style;
@@ -67,6 +70,8 @@ public final class Champ {
     public Champ obligatoire() { this.obligatoire = true; return this; }
     public Champ max(int longueurMax) { this.longueurMax = longueurMax; return this; }
     public Champ passe() { this.passe = true; return this; }
+    public Champ pas(String pas) { this.pas = pas; return this; }
+    public Champ bornes(String minimum, String maximum) { this.minimum = minimum; this.maximum = maximum; return this; }
     public Champ icone(String icone) { this.icone = icone; return this; }
     public Champ classe(String classe) { this.classe = classe; return this; }
     public Champ style(String style) { this.style = style; return this; }
@@ -93,6 +98,9 @@ public final class Champ {
     public String getMotif() { return motif; }
     public String getMessageMotif() { return messageMotif; }
     public boolean isPasse() { return passe; }
+    public String getPas() { return pas; }
+    public String getMinimum() { return minimum; }
+    public String getMaximum() { return maximum; }
     public String getIcone() { return icone; }
 
     public String getClasse(Affichage affichage) {

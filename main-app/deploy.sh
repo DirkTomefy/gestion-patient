@@ -34,4 +34,4 @@ echo "--- Étape 3 : Déploiement ---"
 cp "$WAR_FILE" "$TOMCAT_PATH/webapps/$APP_NAME.war"
 
 echo "✅ Déploiement terminé."
-echo "URL : http://localhost:8080/$APP_NAME/"
+echo "URL : http://localhost:9080/$APP_NAME/"

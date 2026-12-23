@@ -10,7 +10,13 @@
 %>
 <div class="page-head">
     <h1>Fiche patient</h1>
-    <a <%= Ui.bouton("retour") %> href="<%= ctx %>/patients"><%= Ui.contenu("retour", "Retour à la liste") %></a>
+    <div class="d-flex gap-2">
+        <a <%= Ui.bouton("voir") %> href="<%= ctx %>/patients/consultations?id=<%= esc(View.valeur(patient, "id")) %>"><%= Ui.contenu("voir", "Voir détails consultations") %></a>
+        <% if (isMedecin) { %>
+        <a <%= Ui.bouton("nouveau") %> href="<%= ctx %>/consultations/new?patientId=<%= esc(View.valeur(patient, "id")) %>"><%= Ui.contenu("nouveau", "Nouvelle consultation") %></a>
+        <% } %>
+        <a <%= Ui.bouton("retour") %> href="<%= ctx %>/patients"><%= Ui.contenu("retour", "Retour à la liste") %></a>
+    </div>
 </div>
 
 <%= View.fiche(ctx, patient, PatientView.FICHE, "{nom} {prenom}",

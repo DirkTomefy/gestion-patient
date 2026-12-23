@@ -1,0 +1,16 @@
+body { font-family: system-ui, sans-serif; margin: 0; background: #f6f6f8; color: #222; }
+main { max-width: 900px; margin: 0 auto; padding: 1.5rem; }
+a { color: #563d85; }
+table { width: 100%; border-collapse: collapse; background: #fff; margin-bottom: 1rem; }
+th, td { text-align: left; padding: .5rem .75rem; border-bottom: 1px solid #ddd; }
+th { background: #eee9f7; }
+form { margin-bottom: 1rem; }
+input, button { font: inherit; padding: .4rem .6rem; }
+.fiche { display: flex; justify-content: space-between; gap: 1rem; background: #fff; padding: 1rem; }
+.fiche dl { display: grid; grid-template-columns: 12rem 1fr; gap: .4rem; margin: 0; }
+.fiche dt { color: #666; }
+.fiche dd { margin: 0; }
+.consultation { background: #fff; padding: 1rem; margin-bottom: 1rem; border-left: 4px solid #6b4fa0; }
+.consultation h3 { margin: 0 0 .25rem; }
+.parametres { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; padding: 0; list-style: none; }
+.secondaire { color: #666; }

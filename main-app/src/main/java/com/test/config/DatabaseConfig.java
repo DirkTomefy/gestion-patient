@@ -30,10 +30,9 @@ public class DatabaseConfig {
     public DataSource dataSource() {
         HikariConfig cfg = new HikariConfig();
         cfg.setDriverClassName("com.mysql.cj.jdbc.Driver");
-        cfg.setJdbcUrl("jdbc:mysql://127.0.0.1:3306/gestion_patient"
-                + "?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true");
-        cfg.setUsername("tomefy");
-        cfg.setPassword("etu003948");
+        cfg.setJdbcUrl(Proprietes.get("db.url"));
+        cfg.setUsername(Proprietes.get("db.user"));
+        cfg.setPassword(Proprietes.get("db.password"));
 
         cfg.setMaximumPoolSize(10);
         cfg.setMinimumIdle(2);

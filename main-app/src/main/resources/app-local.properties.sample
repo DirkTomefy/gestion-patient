@@ -1,1 +1,2 @@
 rabbitmq.password=changeme
+db.password=changeme

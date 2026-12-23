@@ -19,8 +19,8 @@ if pgrep -f "catalina.home=$TOMCAT_PATH" >/dev/null; then
     exit 0
 fi
 
-if ss -Hltn 'sport = :8080' | grep -q .; then
-    echo "Le port 8080 est déjà pris par un autre programme : Tomcat ne peut pas démarrer" >&2
+if ss -Hltn 'sport = :9080' | grep -q .; then
+    echo "Le port 9080 est déjà pris par un autre programme : Tomcat ne peut pas démarrer" >&2
     exit 1
 fi
 
